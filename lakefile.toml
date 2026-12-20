@@ -16,3 +16,8 @@ name = "SkatAi"
 [[lean_exe]]
 name = "skat-ai"
 root = "Main"
+
+[[lean_exe]]
+name = "skat-ai-random-weights"
+srcDir = "tests"
+root = "RandomWeights"

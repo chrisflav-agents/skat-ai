@@ -1,0 +1,14 @@
+# skat-ai with random networks of the shapes of the trained ones: plays badly, but runs
+# the network path and takes as long as the real weights.
+# For CI and local tests: skat-league conformance --path tests/random-weights
+name = "skat-ai"
+author = "Christian Merten"
+language = "Lean 4"
+protocol = 1
+capabilities = ["bidding", "play"]
+games = ["suit", "grand", "null"]
+build = "cd ../.. && lake build skat-ai skat-ai-random-weights && .lake/build/bin/skat-ai-random-weights tests/random-weights/weights"
+run = "../../.lake/build/bin/skat-ai"
+image = "lean"
+context = "../.."
+code = ["../../Main.lean", "../../SkatAi.lean", "../../SkatAi"]

@@ -1,0 +1,13 @@
+# skat-ai without its weights (no assets): the engine's configuration without networks.
+# For CI and local tests: skat-league conformance --path tests/fallback
+name = "skat-ai"
+author = "Christian Merten"
+language = "Lean 4"
+protocol = 1
+capabilities = ["bidding", "play"]
+games = ["suit", "grand", "null"]
+build = "cd ../.. && lake build skat-ai"
+run = "../../.lake/build/bin/skat-ai"
+image = "lean"
+context = "../.."
+code = ["../../Main.lean", "../../SkatAi.lean", "../../SkatAi"]

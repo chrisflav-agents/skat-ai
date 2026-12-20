@@ -1,0 +1,20 @@
+# skat-ai: bidding with the learned auction and value networks, PIMC card play with
+# worlds drawn from the learned joint model of the hidden cards (engine: chrisflav/skat).
+name = "skat-ai"
+author = "Christian Merten"
+language = "Lean 4"
+protocol = 1
+capabilities = ["bidding", "play"]
+games = ["suit", "grand", "null"]
+build = "lake build skat-ai"
+run = ".lake/build/bin/skat-ai"
+image = "lean"
+code = ["Main.lean", "SkatAi.lean", "SkatAi", "lakefile.toml", "lake-manifest.json"]
+# TODO: placeholders until the weights are published as assets of a release of
+# chrisflav/skat-ai (tag weights-v1): replace each sha256 by the output of
+# `sha256sum weights/*.bin` and check that the URLs match the release.
+assets = [
+  { path = "weights/auction.bin", url = "https://github.com/chrisflav/skat-ai/releases/download/weights-v1/auction.bin", sha256 = "0000000000000000000000000000000000000000000000000000000000000000" },
+  { path = "weights/value.bin", url = "https://github.com/chrisflav/skat-ai/releases/download/weights-v1/value.bin", sha256 = "0000000000000000000000000000000000000000000000000000000000000000" },
+  { path = "weights/joint.bin", url = "https://github.com/chrisflav/skat-ai/releases/download/weights-v1/joint.bin", sha256 = "0000000000000000000000000000000000000000000000000000000000000000" },
+]

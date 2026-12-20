@@ -1,0 +1,48 @@
+import SkatAi
+
+/-!
+# skat-ai
+
+Serves the leaderboard protocol (`bidding` and `play`, all game types) on stdin and stdout.
+
+    skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--deadline MS] [--verbose]
+
+The weights are read from `DIR/auction.bin`, `DIR/value.bin` and `DIR/joint.bin`
+(default `weights`, relative to the working directory).
+-/
+
+open SkatAi
+
+def usage : String :=
+  "usage: skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--deadline MS] [--verbose]"
+
+def parseArgs : List String → Settings × System.FilePath → Except String (Settings × System.FilePath)
+  | [], acc => .ok acc
+  | "--verbose" :: rest, (s, d) => parseArgs rest ({ s with verbose := true }, d)
+  | "--weights" :: dir :: rest, (s, _) => parseArgs rest (s, dir)
+  | flag :: value :: rest, (s, d) => do
+    let some n := value.toNat? | throw s!"{flag} expects a number"
+    let s ← match flag with
+      | "--worlds" => pure { s with worlds := max 1 n }
+      | "--samples" => pure { s with samples := max 1 n }
+      | "--tasks" => pure { s with tasks := max 1 n }
+      | "--deadline" => pure { s with deadlineMs := n }
+      | _ => throw s!"unknown option {flag}"
+    parseArgs rest (s, d)
+  | [flag], _ => .error s!"unknown or incomplete option {flag}"
+
+def main (args : List String) : IO UInt32 := do
+  let (settings, dir) ← match parseArgs args ({}, "weights") with
+    | .ok r => pure r
+    | .error e => IO.eprintln s!"{e}\n{usage}"; return 2
+  let nets ← match ← loadNetworks (.inDir dir) with
+    | .ok n => pure (some n)
+    | .error e =>
+      IO.eprintln s!"[skat-ai] {e}"
+      IO.eprintln "[skat-ai] playing without networks: sampled bidding evaluation and PIMC with the hand-written inference"
+      pure none
+  Skat.Sdk.serve
+    { name := "skat-ai", author := "Christian Merten", capabilities := #["bidding", "play"]
+      games := #["suit", "grand", "null"]
+      agent := some fun _ seed => agent settings nets seed }
+  return 0
