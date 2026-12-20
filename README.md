@@ -45,7 +45,7 @@ sampled deals, PIMC with the hand-written inference. CI and the local tests belo
 
 ```sh
 lake build skat-ai
-.lake/build/bin/skat-ai --help   # options: --weights DIR, --worlds N, --samples N, --tasks N, --deadline MS, --verbose
+.lake/build/bin/skat-ai --help   # options: --weights DIR, --worlds N, --samples N, --tasks N, --budget MS, --deadline MS, --verbose
 ```
 
 With a checkout of chrisflav/skat next to this repository (or the dependency itself, in
