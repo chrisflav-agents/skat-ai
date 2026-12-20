@@ -150,7 +150,7 @@ def timedSkat (s : Settings) (cfg : BidConfig) (v : AuctionView) (twelve : CardS
   let kinds := promisingKinds twelve cfg.kinds
   let combos := kinds.flatMap fun kind => (bestDiscards kind twelve cfg.discards).map (kind, ·)
   let (deals, _) := drawDeals cfg v.seat twelve (some v) true g
-  let rows ← solveBatches deals (2 * s.tasks) s.tasks s.budgetMs fun part =>
+  let rows ← solveBatches deals s.tasks s.tasks s.budgetMs fun part =>
     (part.foldl (init := (#[], Solver.emptyTable 30)) fun (acc, tt) (hands, _) => Id.run do
       let mut row := #[]
       let mut tt := tt
