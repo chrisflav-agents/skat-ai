@@ -43,15 +43,20 @@ structure Settings where
   /-- Sampled deals per evaluation of the skat (and of a hand without the value network). -/
   samples : Nat := 24
   /--
+  Sampled deals per evaluation of a hand in the auction, without the value network (that
+  evaluation has no time budget).
+  -/
+  handSamples : Nat := 10
+  /--
   Parallel tasks per decision. The worlds drawn from the joint model depend on it, so it is
   fixed rather than taken from the machine: the answers are deterministic for a seed.
   -/
   tasks : Nat := 4
-  /-- Worlds drawn and solved at a time; after every batch the time budget is checked. -/
+  /-- Worlds solved at a time; after every batch the time budget is checked. -/
   batch : Nat := 8
   /--
-  Milliseconds of a card decision after which no further batch of worlds is started (nor one
-  that the last batch's time says would end after it); at least one batch is always solved.
+  Milliseconds of a card or skat decision after which no further batch of worlds or deals is
+  started (nor one that the last batch's time says would end after it).
   -/
   budgetMs : Nat := 4000
   /-- Milliseconds a decision may take before the rule of thumb answers instead. -/
@@ -85,13 +90,38 @@ def engineConfig (s : Settings) (nets : Option Networks) : EngineConfig :=
                tasks := s.tasks } }
   | none =>
     { pimc := { worlds := s.worlds, inference := true, tasks := s.tasks }
-      bid := { samples := s.samples, tasks := s.tasks } }
+      bid := { samples := s.handSamples, tasks := s.tasks } }
 
 /--
-PIMC (`Skat.AI.pimcChoose`) with the worlds drawn and solved in batches of `s.batch`, until
-`cfg.worlds` worlds are solved or the next batch would end after `s.budgetMs` milliseconds.
-Batch `k` draws its worlds with its own generator, so the answer only depends on `g` while
-the budget is not reached.
+Solve `items` in batches of `batch`, each batch split over `tasks` parallel tasks (`solve`
+gets a part of the batch), until all are solved or the next batch would end after `budgetMs`
+milliseconds (judged by the time of the last one). At least one batch is solved; the
+results are those of a prefix of `items`.
+-/
+def solveBatches {α β : Type} (items : Array α) (batch tasks budgetMs : Nat)
+    (solve : Array α → Array β) : IO (Array β) := do
+  let start ← IO.monoMsNow
+  let batch := max 1 batch
+  let mut out := #[]
+  let mut i := 0
+  let mut last := 0
+  while i < items.size do
+    let elapsed := (← IO.monoMsNow) - start
+    if i > 0 && elapsed + last > budgetMs then break
+    let part := items.extract i (i + batch)
+    let chunk := (part.size + tasks - 1) / max 1 tasks
+    let ts := (Array.range (max 1 tasks)).filterMap fun t =>
+      let p := part.extract (t * chunk) ((t + 1) * chunk)
+      if p.isEmpty then none else some (Task.spawn fun _ => solve p)
+    out := out ++ ts.flatMap Task.get
+    i := i + part.size
+    last := (← IO.monoMsNow) - start - elapsed
+  return out
+
+/--
+PIMC (`Skat.AI.pimcChoose`) with the worlds solved in batches of `s.batch` within the time
+budget `s.budgetMs` (`solveBatches`). All `cfg.worlds` worlds are drawn first, so the answer
+only depends on `g` while the budget is not reached.
 -/
 def timedChoose (s : Settings) (cfg : PimcConfig) (v : PlayView) (g : Rng) : IO Card := do
   let legal := v.legalMoves
@@ -100,23 +130,8 @@ def timedChoose (s : Settings) (cfg : PimcConfig) (v : PlayView) (g : Rng) : IO 
   let moves := representatives v.rules legal (CardSet.full.diff done) (v.contract.kind == .null)
   if moves.size == 1 then return moves[0]!
   let start ← IO.monoMsNow
-  let mut rows : Array (Array Float) := #[]
-  let mut g := g
-  let mut last := 0
-  while rows.size < cfg.worlds do
-    let elapsed := (← IO.monoMsNow) - start
-    if !rows.isEmpty && elapsed + last > s.budgetMs then break
-    let (gb, g') := g.split
-    g := g'
-    let n := min (max 1 s.batch) (cfg.worlds - rows.size)
-    let (worlds, _) := drawWorlds { cfg with worlds := n } v gb
-    if worlds.isEmpty then break
-    let chunk := (worlds.size + cfg.tasks - 1) / max 1 cfg.tasks
-    let tasks := (Array.range (max 1 cfg.tasks)).filterMap fun t =>
-      let part := worlds.extract (t * chunk) ((t + 1) * chunk)
-      if part.isEmpty then none else some (Task.spawn fun _ => evalWorlds v moves part)
-    rows := rows ++ tasks.flatMap Task.get
-    last := (← IO.monoMsNow) - start - elapsed
+  let (worlds, _) := drawWorlds cfg v g
+  let rows ← solveBatches worlds s.batch cfg.tasks s.budgetMs (evalWorlds v moves)
   if rows.isEmpty then return legal.min
   let sign : Float := if v.seat == v.declarer then 1.0 else -1.0
   let avg := (Array.range moves.size).map fun i => sign * rows.foldl (· + ·[i]!) 0.0
@@ -124,8 +139,34 @@ def timedChoose (s : Settings) (cfg : PimcConfig) (v : PlayView) (g : Rng) : IO 
   for i in [1:moves.size] do
     if avg[i]! > avg[best]! then best := i
   if s.verbose then
-    IO.eprintln s!"[skat-ai] play: {rows.size} worlds in {(← IO.monoMsNow) - start} ms"
+    IO.eprintln s!"[skat-ai] play: {rows.size} of {worlds.size} worlds in {(← IO.monoMsNow) - start} ms"
   return moves[best]!
+
+/--
+The options after picking up the skat (`Skat.AI.evaluateSkat`): the promising game kinds
+with their best discards, played out by the solver in `cfg.samples` deals (weighted by the
+auction model if there is one), solved in batches within the time budget.
+-/
+def timedSkat (s : Settings) (cfg : BidConfig) (v : AuctionView) (twelve : CardSet) (g : Rng) :
+    IO (Array OptionEval) := do
+  let start ← IO.monoMsNow
+  let kinds := promisingKinds twelve cfg.kinds
+  let combos := kinds.flatMap fun kind => (bestDiscards kind twelve cfg.discards).map (kind, ·)
+  let (deals, _) := drawDeals cfg v.seat twelve (some v) true g
+  let rows ← solveBatches deals (2 * s.tasks) s.tasks s.budgetMs fun part =>
+    (part.foldl (init := (#[], Solver.emptyTable 30)) fun (acc, tt) (hands, _) => Id.run do
+      let mut row := #[]
+      let mut tt := tt
+      for (kind, d) in combos do
+        let (a, tt') := trial { kind } v.seat (hands.set v.seat (twelve.diff d)) d twelve tt
+        tt := tt'
+        row := row.push a
+      return (acc.push row, tt)).1
+  if s.verbose then
+    IO.eprintln s!"[skat-ai] skat: {rows.size} of {deals.size} deals in {(← IO.monoMsNow) - start} ms"
+  return (Array.range combos.size).map fun i =>
+    let (kind, d) := combos[i]!
+    { contract := { kind }, discard := d, trials := rows.map (·[i]!) }
 
 /--
 Run `main`; if it has no answer after `ms` milliseconds, answer with `fallback` (the
@@ -149,6 +190,9 @@ def agent (s : Settings) (nets : Option Networks) (seed : Nat) : IO Agent := do
   let cfg := engineConfig s nets
   let engine ← engineAgent "skat-ai" cfg seed
   let rng ← IO.mkRef (Rng.ofSeed (seed + 1))
+  let fresh : IO Rng := rng.modifyGet fun g => g.split
+  -- the contract chosen with the discard
+  let chosen ← IO.mkRef (none : Option Contract)
   let rough ← simpleAgent "skat-ai (rule of thumb)" .firstLegal seed
   let guard {α : Type} (what : String) (main fallback : IO α) : IO α :=
     withDeadline s.deadlineMs what s.verbose main fallback
@@ -156,10 +200,24 @@ def agent (s : Settings) (nets : Option Networks) (seed : Nat) : IO Agent := do
     bid := fun v m => guard "bid" (engine.bid v m) (rough.bid v m)
     hold := fun v m => guard "hold" (engine.hold v m) (rough.hold v m)
     playHand := fun v b => guard "hand game" (engine.playHand v b) (rough.playHand v b)
-    discard := fun v t b => guard "discard" (engine.discard v t b) (rough.discard v t b)
-    declare := fun v b h => guard "declare" (engine.declare v b h) (rough.declare v b h)
+    newDeal := fun seat hand => do chosen.set none; engine.newDeal seat hand
+    discard := fun v twelve bid => do
+      let g ← fresh
+      let main := do
+        let opts ← timedSkat s { cfg.bid with samples := s.samples } v twelve g
+        match bestOption opts bid with
+        | some o => return (o.discard, some o.contract)
+        | none => return (← rough.discard v twelve bid, none)
+      -- only an answer in time sets the contract (a late one finishes in the background)
+      let (d, c) ← guard "discard" main (return (← rough.discard v twelve bid, none))
+      chosen.set c
+      return d
+    declare := fun v b h => do
+      if !h then
+        if let some c := ← chosen.get then return { c with hand := false }
+      guard "declare" (engine.declare v b h) (rough.declare v b h)
     play := fun v => do
-      let g ← rng.modifyGet fun g => g.split
+      let g ← fresh
       guard "play" (timedChoose s cfg.pimc v g) (rough.play v) }
 
 end SkatAi
