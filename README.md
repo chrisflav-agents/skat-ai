@@ -15,14 +15,14 @@ configuration, served through the Lean SDK (`Skat.Sdk`) of the leaderboard proto
 - **Card play**: perfect information Monte Carlo with up to 32 worlds per card, drawn from the
   learned joint network of the hidden cards (`Skat.AI.jointWorlds`), each solved by the
   open-hand solver for every candidate card.
-- **Time**: the harness allows 10 s per answer on one CPU. Card play and the skat solve their
-  worlds and deals in batches and start no batch that would end after 4 s (`--budget`), so
+- **Time**: the harness allows 10 s per answer on one CPU. Card play, the skat (and, without
+  the value network, the hand in the auction) solve their worlds and deals in batches and start no batch that would end after 4 s (`--budget`), so
   early decisions, where the solves are expensive, may use fewer of them. On top, every
   decision has a deadline of 7 s (`--deadline`); one that misses it is answered by the
   engine's rule of thumb (and reported on stderr). The answers are deterministic for the seed
   of the table unless the budget or the deadline is reached.
 
-The source is `SkatAi/Agent.lean` (the agent) and `Main.lean` (options and the SDK); the engine
+The source is `SkatAi/Agent.lean` (the agent: the engine player of `Skat.AI.engineAgent` with time budgets) and `Main.lean` (options and the SDK); the engine
 itself is the dependency chrisflav/skat, pinned to a commit in `lakefile.toml`.
 
 ## Weights
@@ -42,8 +42,8 @@ To publish (new) weights:
 
 **Without weights**: if any of the three files is missing (or cannot be read) at start, skat-ai
 says so on stderr and plays the engine's configuration without networks: bidding by solving
-10 sampled deals per hand evaluation in the auction, the skat as above, PIMC with the
-hand-written inference. CI and the local tests below use this.
+up to 24 sampled deals per hand (under the same time budget), the skat as above, PIMC with
+the hand-written inference. CI and the local tests below use this.
 
 ## Building and testing locally
 

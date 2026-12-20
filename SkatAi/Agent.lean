@@ -42,11 +42,8 @@ structure Settings where
   worlds : Nat := 32
   /-- Sampled deals per evaluation of the skat (and of a hand without the value network). -/
   samples : Nat := 24
-  /--
-  Sampled deals per evaluation of a hand in the auction, without the value network (that
-  evaluation has no time budget).
-  -/
-  handSamples : Nat := 10
+  /-- Sampled deals per evaluation of a hand in the auction, without the value network. -/
+  handSamples : Nat := 24
   /--
   Parallel tasks per decision. The worlds drawn from the joint model depend on it, so it is
   fixed rather than taken from the machine: the answers are deterministic for a seed.
@@ -169,6 +166,36 @@ def timedSkat (s : Settings) (cfg : BidConfig) (v : AuctionView) (twelve : CardS
     { contract := { kind }, discard := d, trials := rows.map (·[i]!) }
 
 /--
+The options of a hand in the auction without the value network (`Skat.AI.evaluateHand`): the
+hand is evaluated on `s.tasks` sampled deals at a time, and the trials of the batches are
+merged, until `cfg.samples` deals or the time budget is reached.
+-/
+def timedHand (s : Settings) (cfg : BidConfig) (v : AuctionView) (g : Rng) :
+    IO (Array OptionEval) := do
+  let start ← IO.monoMsNow
+  let per := max 1 s.tasks
+  let mut options : Array OptionEval := #[]
+  let mut g := g
+  let mut n := 0
+  let mut last := 0
+  while n < cfg.samples do
+    let elapsed := (← IO.monoMsNow) - start
+    if n > 0 && elapsed + last > s.budgetMs then break
+    let (gb, g') := g.split
+    g := g'
+    let k := min per (cfg.samples - n)
+    let (opts, _) := evaluateHand { cfg with samples := k } v.seat v.hand gb (some v)
+    for o in opts do
+      options := match options.findIdx? (·.contract == o.contract) with
+        | some i => options.modify i fun p => { p with trials := p.trials ++ o.trials }
+        | none => options.push o
+    n := n + k
+    last := (← IO.monoMsNow) - start - elapsed
+  if s.verbose then
+    IO.eprintln s!"[skat-ai] hand: {n} of {cfg.samples} deals in {(← IO.monoMsNow) - start} ms"
+  return options
+
+/--
 Run `main`; if it has no answer after `ms` milliseconds, answer with `fallback` (the
 computation of `main` cannot be stopped and finishes in the background).
 -/
@@ -185,22 +212,52 @@ def withDeadline {α : Type} (ms : Nat) (what : String) (verbose : Bool) (main :
     IO.eprintln s!"[skat-ai] {what}: no answer after {ms} ms, answering by rule of thumb"
     fallback
 
-/-- The agent of a seat at a table with the seed of the table's `start`. -/
+private structure DealState where
+  /-- The evaluation of the hand in the auction (without the value network), once per deal. -/
+  hand : Option (Task (Except IO.Error (Array OptionEval))) := none
+  /-- The contract chosen with the hand game or the discard. -/
+  choice : Option Contract := none
+
+/--
+The agent of a seat at a table with the seed of the table's `start`: the engine player of
+`Skat.AI.engineAgent`, with the evaluations under the time budget and every decision under
+the deadline.
+-/
 def agent (s : Settings) (nets : Option Networks) (seed : Nat) : IO Agent := do
   let cfg := engineConfig s nets
-  let engine ← engineAgent "skat-ai" cfg seed
-  let rng ← IO.mkRef (Rng.ofSeed (seed + 1))
+  let rng ← IO.mkRef (Rng.ofSeed seed)
   let fresh : IO Rng := rng.modifyGet fun g => g.split
-  -- the contract chosen with the discard
-  let chosen ← IO.mkRef (none : Option Contract)
+  let st ← IO.mkRef ({} : DealState)
   let rough ← simpleAgent "skat-ai (rule of thumb)" .firstLegal seed
   let guard {α : Type} (what : String) (main fallback : IO α) : IO α :=
     withDeadline s.deadlineMs what s.verbose main fallback
-  return { engine with
-    bid := fun v m => guard "bid" (engine.bid v m) (rough.bid v m)
-    hold := fun v m => guard "hold" (engine.hold v m) (rough.hold v m)
-    playHand := fun v b => guard "hand game" (engine.playHand v b) (rough.playHand v b)
-    newDeal := fun seat hand => do chosen.set none; engine.newDeal seat hand
+  let options (v : AuctionView) (over : Bool) : IO (Array OptionEval) := do
+    if let some m := cfg.bid.value then return valueOptions m v over
+    -- evaluated once per deal; a decision after a missed deadline waits for the same task
+    let t ← match (← st.get).hand with
+      | some t => pure t
+      | none =>
+        let t ← IO.asTask (timedHand s cfg.bid v (← fresh)) (prio := .dedicated)
+        st.modify ({ · with hand := some t })
+        pure t
+    IO.ofExcept (← IO.wait t)
+  let willBid (v : AuctionView) (value : Nat) : IO Bool := do
+    return value ≤ maxBid cfg.bid (← options v false)
+  return {
+    name := "skat-ai"
+    newDeal := fun _ _ => st.set {}
+    bid := fun v value => guard "bid"
+      (do return if ← willBid v value then some value else none) (rough.bid v value)
+    hold := fun v value => guard "hold" (willBid v value) (rough.hold v value)
+    playHand := fun v bid => do
+      let main := do
+        match bestOption (← options v true) bid with
+        | some o => return if o.contract.hand then (true, some o.contract) else (false, none)
+        | none => return (false, none)
+      -- only an answer in time sets the contract (a late one finishes in the background)
+      let (hand, c) ← guard "hand game" main (return (← rough.playHand v bid, none))
+      st.modify ({ · with choice := c })
+      return hand
     discard := fun v twelve bid => do
       let g ← fresh
       let main := do
@@ -208,14 +265,13 @@ def agent (s : Settings) (nets : Option Networks) (seed : Nat) : IO Agent := do
         match bestOption opts bid with
         | some o => return (o.discard, some o.contract)
         | none => return (← rough.discard v twelve bid, none)
-      -- only an answer in time sets the contract (a late one finishes in the background)
       let (d, c) ← guard "discard" main (return (← rough.discard v twelve bid, none))
-      chosen.set c
+      st.modify ({ · with choice := c })
       return d
-    declare := fun v b h => do
-      if !h then
-        if let some c := ← chosen.get then return { c with hand := false }
-      guard "declare" (engine.declare v b h) (rough.declare v b h)
+    declare := fun v bid handGame => do
+      match (← st.get).choice with
+      | some c => return { c with hand := handGame }
+      | none => return { kind := heuristicKind v.hand bid handGame, hand := handGame }
     play := fun v => do
       let g ← fresh
       guard "play" (timedChoose s cfg.pimc v g) (rough.play v) }
