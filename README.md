@@ -12,12 +12,15 @@ configuration, served through the Lean SDK (`Skat.Sdk`) of the leaderboard proto
 - **Skat**: every promising game kind with its best discards is played out by the open-hand
   solver in 24 sampled deals, the deals weighted by the learned auction network (where the
   other cards are, given the auction).
-- **Card play**: perfect information Monte Carlo with 32 worlds per card, drawn from the learned
-  joint network of the hidden cards (`Skat.AI.jointWorlds`), each solved by the open-hand solver.
-- **Time**: the harness allows 10 s per answer on one CPU. Every decision has a deadline of 7 s
-  (`--deadline`); a decision that misses it is answered by the engine's rule of thumb (and
-  reported on stderr). The answers are deterministic for the seed of the table, except after
-  a missed deadline.
+- **Card play**: perfect information Monte Carlo with up to 32 worlds per card, drawn from the
+  learned joint network of the hidden cards (`Skat.AI.jointWorlds`), each solved by the
+  open-hand solver for every candidate card.
+- **Time**: the harness allows 10 s per answer on one CPU. Card play draws and solves its worlds
+  in batches of 8 and starts no batch that would end after 4 s (`--budget`), so the first
+  tricks, where the solves are expensive, may use fewer worlds. On top, every decision has a
+  deadline of 7 s (`--deadline`); one that misses it is answered by the engine's rule of thumb
+  (and reported on stderr). The answers are deterministic for the seed of the table unless the
+  budget or the deadline is reached.
 
 The source is `SkatAi/Agent.lean` (the agent) and `Main.lean` (options and the SDK); the engine
 itself is the dependency chrisflav/skat, pinned to a commit in `lakefile.toml`.
