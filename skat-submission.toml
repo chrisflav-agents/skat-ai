@@ -10,11 +10,9 @@ build = "lake build skat-ai"
 run = ".lake/build/bin/skat-ai"
 image = "lean"
 code = ["Main.lean", "SkatAi.lean", "SkatAi", "lakefile.toml", "lake-manifest.json"]
-# TODO: placeholders until the weights are published as assets of a release of
-# chrisflav/skat-ai (tag weights-v1): replace each sha256 by the output of
-# `sha256sum weights/*.bin` and check that the URLs match the release.
+# Trained weights: assets of the release weights-v1 of chrisflav/skat-ai.
 assets = [
-  { path = "weights/auction.bin", url = "https://github.com/chrisflav/skat-ai/releases/download/weights-v1/auction.bin", sha256 = "0000000000000000000000000000000000000000000000000000000000000000" },
-  { path = "weights/value.bin", url = "https://github.com/chrisflav/skat-ai/releases/download/weights-v1/value.bin", sha256 = "0000000000000000000000000000000000000000000000000000000000000000" },
-  { path = "weights/joint.bin", url = "https://github.com/chrisflav/skat-ai/releases/download/weights-v1/joint.bin", sha256 = "0000000000000000000000000000000000000000000000000000000000000000" },
+  { path = "weights/auction.bin", url = "https://github.com/chrisflav/skat-ai/releases/download/weights-v1/auction.bin", sha256 = "6b30caa614c1c1d8cd549f605c557b34da9626c3006eab358ef4db49161ee015", size = 873264 },
+  { path = "weights/value.bin", url = "https://github.com/chrisflav/skat-ai/releases/download/weights-v1/value.bin", sha256 = "62490852b6b290580394449d40a6bb7d71239630eae4a8445c96f5e9680243db", size = 775072 },
+  { path = "weights/joint.bin", url = "https://github.com/chrisflav/skat-ai/releases/download/weights-v1/joint.bin", sha256 = "28049a1fdd0220c99feebe712cf7ee59a6129183864fe2d27f2c9c681d154b6b", size = 4854576 },
 ]

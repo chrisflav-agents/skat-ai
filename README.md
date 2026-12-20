@@ -37,8 +37,8 @@ To publish (new) weights:
 
 1. Create a release of this repository (e.g. tag `weights-v1`) and attach `auction.bin`,
    `value.bin` and `joint.bin`.
-2. Put their download URLs and `sha256sum` hashes into `assets` (until the first release, the
-   entries hold placeholders marked TODO).
+2. Put their download URLs, `sha256sum` hashes and sizes into `assets`. The current entries
+   point at the release `weights-v1`.
 
 **Without weights**: if any of the three files is missing (or cannot be read) at start, skat-ai
 says so on stderr and plays the engine's configuration without networks: bidding by solving
