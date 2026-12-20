@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Read-only; actions are pinned by commit.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # elan, the toolchain of lean-toolchain, `lake build` (skat-ai and chrisflav/skat
+      # at the commit of lake-manifest.json)
+      - uses: leanprover/lean-action@24581d74d674803a25a81b10b059c5c0cdd344c6 # v1.6.2
+        with:
+          test: false
+
+      # The harness and the conformance suite of the pinned chrisflav/skat.
+      - name: Build skat-league
+        working-directory: .lake/packages/skat
+        run: lake build skat-league
+
+      - name: Install jsonschema
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install jsonschema==4.26.0
+
+      # Without weights (the release assets are not fetched here): skat-ai plays the
+      # engine's configuration without networks. Every message must match the schema.
+      - name: Conformance without weights
+        run: |
+          .lake/packages/skat/.lake/build/bin/skat-league conformance --path tests/fallback \
+            --transcript "$RUNNER_TEMP/fallback.jsonl"
+          "$RUNNER_TEMP/venv/bin/python" -I .lake/packages/skat/scripts/check_transcript.py \
+            "$RUNNER_TEMP/fallback.jsonl"
+
+      # Random networks of the trained shapes: the network path, and its answer times.
+      - name: Conformance with random networks
+        run: |
+          .lake/packages/skat/.lake/build/bin/skat-league conformance --path tests/random-weights \
+            --transcript "$RUNNER_TEMP/random-weights.jsonl"
+          "$RUNNER_TEMP/venv/bin/python" -I .lake/packages/skat/scripts/check_transcript.py \
+            "$RUNNER_TEMP/random-weights.jsonl"
+
+      - name: League smoke run without weights
+        run: |
+          .lake/packages/skat/.lake/build/bin/skat-league run --no-build --leagues play,bidding,full \
+            --deals 1 --path tests/fallback --markdown results.md
+          cat results.md >> "$GITHUB_STEP_SUMMARY"

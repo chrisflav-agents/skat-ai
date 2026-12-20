@@ -32,6 +32,9 @@ def parseArgs : List String → Settings × System.FilePath → Except String (S
   | [flag], _ => .error s!"unknown or incomplete option {flag}"
 
 def main (args : List String) : IO UInt32 := do
+  if args.contains "--help" || args.contains "-h" then
+    IO.println usage
+    return 0
   let (settings, dir) ← match parseArgs args ({}, "weights") with
     | .ok r => pure r
     | .error e => IO.eprintln s!"{e}\n{usage}"; return 2
