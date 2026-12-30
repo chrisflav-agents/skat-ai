@@ -162,7 +162,7 @@ def timedChoose (s : Settings) (cfg : PimcConfig) (v : PlayView) (g : Rng) : IO 
 /-- Reweight the trials of an option so that its win rate is the calibrated one. -/
 def calibrateOption (cal : Calibration) (o : OptionEval) : OptionEval :=
   let p := min (1.0 - 1.0e-6) (max 1.0e-6 o.winRate)
-  let q := cal.apply o.contract.kind p
+  let q := cal.apply o.contract.kind o.contract.hand p
   { o with trials := o.trials.map fun t =>
       let won := t.outcome == .won || t.outcome == .wonSchneider
       { t with weight := t.weight * (if won then q / p else (1.0 - q) / (1.0 - p)) } }

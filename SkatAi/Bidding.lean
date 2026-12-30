@@ -27,25 +27,33 @@ namespace SkatAi
 
 open Skat Skat.AI Skat.Solver
 
-/-- `σ(a + b · logit p)` per game kind: open-hand win probability to real win probability. -/
+/--
+`σ(a + b · logit p)` per game kind, hand or after picking up: open-hand win probability to
+real win probability.
+-/
 structure Calibration where
+  suitHand : Float × Float
   suit : Float × Float
+  grandHand : Float × Float
   grand : Float × Float
   null : Float × Float
 deriving Repr, Inhabited
 
-def Calibration.apply (c : Calibration) (kind : GameKind) (p : Float) : Float :=
-  let (a, b) := match kind with
-    | .null => c.null
-    | .grand => c.grand
-    | .suit _ => c.suit
+def Calibration.apply (c : Calibration) (kind : GameKind) (hand : Bool) (p : Float) : Float :=
+  let (a, b) := match kind, hand with
+    | .null, _ => c.null
+    | .grand, true => c.grandHand
+    | .grand, false => c.grand
+    | .suit _, true => c.suitHand
+    | .suit _, false => c.suit
   let p := min (1.0 - 1.0e-4) (max 1.0e-4 p)
   let z := a + b * Float.log (p / (1.0 - p))
   1.0 / (1.0 + Float.exp (-z))
 
 /-- Fitted to games of random hands played out by the house agent (see the README). -/
 def defaultCalibration : Calibration :=
-  { suit := (0.0, 1.0), grand := (0.0, 1.0), null := (0.0, 1.0) }
+  { suitHand := (0.67, 0.77), suit := (0.16, 0.84), grandHand := (0.92, 0.79)
+    grand := (1.07, 0.67), null := (1.72, 0.77) }
 
 private def outcomes : Array Outcome := #[.lostSchneider, .lost, .won, .wonSchneider]
 
@@ -101,7 +109,7 @@ def handOptions (raw : Network) (cal : Calibration) (v : AuctionView) (over : Bo
     let kind := GameKind.all[i]!
     let mats := if kind == .null then #[(0, 1)] else matadorCounts kind v.hand
     let ps := outcomeProbs z i true
-    let ps := withWinRate ps (cal.apply kind (ps[2]! + ps[3]!))
+    let ps := withWinRate ps (cal.apply kind true (ps[2]! + ps[3]!))
     let trials := trialsOf ps mats
     options := options.push { contract := { kind, hand := true }, trials }
     if kind == .null then
@@ -170,7 +178,7 @@ def skatOptions (raw : Network) (cal : Calibration) (v : AuctionView) (skat : Ca
     for d in bestDiscards kind twelve discards do
       let z := raw.forward (bidInputs (encodeBid { v with hand := twelve.diff d } true))
       let ps := outcomeProbs z i true
-      let ps := withWinRate ps (cal.apply kind (ps[2]! + ps[3]!))
+      let ps := withWinRate ps (cal.apply kind false (ps[2]! + ps[3]!))
       out := out.push { contract := { kind }, discard := d, trials := trialsOf ps mats }
   return out
 
