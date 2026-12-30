@@ -59,6 +59,16 @@ structure Settings where
   budgetMs : Nat := 4000
   /-- Milliseconds a decision may take before the rule of thumb answers instead. -/
   deadlineMs : Nat := 7000
+  /--
+  Solve the worlds of a card decision one at a time, keeping every result, and stop at
+  `stopMs` with the worlds solved by then (`solveTimed`), instead of in batches whose first
+  one is always solved (`solveBatches`).
+  -/
+  anytime : Bool := false
+  /-- Milliseconds of a card decision after which it uses the worlds solved so far (`anytime`). -/
+  stopMs : Nat := 7000
+  /-- Tasks solving the worlds of a card decision (`anytime`); the harness gives one CPU. -/
+  solvers : Nat := 1
   /-- Print every decision's evaluation and timing on stderr. -/
   verbose : Bool := false
   /-- Minimum expected score of the best option for bidding on (`BidConfig.threshold`). -/
@@ -143,9 +153,43 @@ def solveBatches {α β : Type} (items : Array α) (batch tasks budgetMs : Nat)
   return out
 
 /--
-PIMC (`Skat.AI.pimcChoose`) with the worlds solved in batches of `s.batch` within the time
-budget `s.budgetMs` (`solveBatches`). All `cfg.worlds` worlds are drawn first, so the answer
-only depends on `g` while the budget is not reached.
+Solve `items` with `workers` tasks, each taking the next unsolved item and carrying its own
+state (`init`, e.g. a solver table), until all are solved, or until no worker starts another
+item after `budgetMs` milliseconds since `start` (nor one that its last solve says would
+end after it), or `stopMs` milliseconds have passed. The results solved by then, in the order of `items` (the
+solves still running finish in the background).
+-/
+def solveTimed {α β σ : Type} (items : Array α) (workers start budgetMs stopMs : Nat)
+    (init : σ) (solve : σ → α → β × σ) : IO (Array β) := do
+  let next ← IO.mkRef 0
+  let stop ← IO.mkRef false
+  let results ← IO.mkRef (Array.replicate items.size (none : Option β))
+  let worker : IO Unit := do
+    let mut state := init
+    let mut last := 0
+    repeat
+      if ← stop.get then break
+      let t0 ← IO.monoMsNow
+      if t0 - start + last > budgetMs then break
+      let i ← next.modifyGet fun i => (i, i + 1)
+      if h : i < items.size then
+        let (r, state') := solve state items[i]
+        state := state'
+        results.modify (·.set! i (some r))
+        last := (← IO.monoMsNow) - t0
+      else break
+  let ts ← (List.range (max 1 workers)).mapM fun _ => IO.asTask worker (prio := .dedicated)
+  while !(← ts.allM fun t => (IO.hasFinished t : IO Bool)) do
+    if (← IO.monoMsNow) - start ≥ stopMs then break
+    IO.sleep 2
+  stop.set true
+  return (← results.get).filterMap id
+
+/--
+PIMC (`Skat.AI.pimcChoose`) with the worlds solved within the time budget `s.budgetMs` of
+the decision: one at a time until `s.stopMs` (`solveTimed`, with `s.anytime`), or in batches
+of `s.batch` (`solveBatches`). All `cfg.worlds` worlds are drawn first, so the answer only
+depends on `g` while the budget is not reached.
 -/
 def timedChoose (s : Settings) (cfg : PimcConfig) (v : PlayView) (g : Rng) : IO Card := do
   let legal := v.legalMoves
@@ -155,7 +199,11 @@ def timedChoose (s : Settings) (cfg : PimcConfig) (v : PlayView) (g : Rng) : IO 
   if moves.size == 1 then return moves[0]!
   let start ← IO.monoMsNow
   let (worlds, _) := drawWorlds cfg v g
-  let rows ← solveBatches worlds s.batch cfg.tasks s.budgetMs (evalWorlds v moves)
+  let rows ← if s.anytime then
+      let cards := (v.hand.size * 3) + v.trick.cards.size
+      solveTimed worlds s.solvers start s.budgetMs s.stopMs (Solver.emptyTable cards)
+        fun tt w => evalWorld v moves w tt
+    else solveBatches worlds s.batch cfg.tasks s.budgetMs (evalWorlds v moves)
   if rows.isEmpty then return legal.min
   let sign : Float := if v.seat == v.declarer then 1.0 else -1.0
   let avg := (Array.range moves.size).map fun i => sign * rows.foldl (· + ·[i]!) 0.0
