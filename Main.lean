@@ -5,7 +5,7 @@ import SkatAi
 
 Serves the leaderboard protocol (`bidding` and `play`, all game types) on stdin and stdout.
 
-    skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--bid-margin N] [--calibrate-skat 0|1] [--skat-view 0|1] [--skats N] [--verbose]
+    skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--bid-margin N] [--calibrate-skat 0|1] [--skat-view 0|1] [--skats N] [--skat-net 0|1] [--verbose]
 
 The weights are read from `DIR/auction.bin`, `DIR/value.bin` and `DIR/joint.bin`
 (default `weights`, relative to the working directory).
@@ -14,7 +14,7 @@ The weights are read from `DIR/auction.bin`, `DIR/value.bin` and `DIR/joint.bin`
 open SkatAi
 
 def usage : String :=
-  "usage: skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--bid-margin N] [--calibrate-skat 0|1] [--skat-view 0|1] [--skats N] [--verbose]"
+  "usage: skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--bid-margin N] [--calibrate-skat 0|1] [--skat-view 0|1] [--skats N] [--skat-net 0|1] [--verbose]"
 
 def parseArgs : List String → Settings × System.FilePath → Except String (Settings × System.FilePath)
   | [], acc => .ok acc
@@ -34,6 +34,7 @@ def parseArgs : List String → Settings × System.FilePath → Except String (S
       | "--calibrate-skat" => pure { s with calibrateSkat := n != 0 }
       | "--skat-view" => pure { s with skatView := n != 0 }
       | "--skats" => pure { s with skats := max 1 n }
+      | "--skat-net" => pure { s with skatNet := n != 0 }
       | _ => throw s!"unknown option {flag}"
     parseArgs rest (s, d)
   | [flag], _ => .error s!"unknown or incomplete option {flag}"

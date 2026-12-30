@@ -78,6 +78,13 @@ structure Settings where
   /-- Game kinds and discards per sampled skat (`skatView`). -/
   skatKinds : Nat := 3
   skatDiscards : Nat := 2
+  /--
+  Choose game and discard after picking up by the calibrated value network (the kept ten
+  cards as a hand game, `SkatAi.skatOptions`) instead of solving sampled deals (`skatView`).
+  -/
+  skatNet : Bool := false
+  /-- Discards per game kind with `skatNet`. -/
+  netDiscards : Nat := 4
   /-- Open-hand to real win probability, per game kind (`skatView`, `calibrateSkat`). -/
   calibration : Calibration := defaultCalibration
 deriving Repr
@@ -307,7 +314,10 @@ def agent (s : Settings) (nets : Option Networks) (seed : Nat) : IO Agent := do
     discard := fun v twelve bid => do
       let g ← fresh
       let main := do
-        let opts ← timedSkat s { cfg.bid with samples := s.samples } v twelve g
+        let opts ← match skatView, s.skatNet with
+          | some (raw, _), true =>
+            pure (skatOptions raw s.calibration { v with hand := twelve } ∅ 6 s.netDiscards)
+          | _, _ => timedSkat s { cfg.bid with samples := s.samples } v twelve g
         match bestOption opts bid with
         | some o => return (o.discard, some o.contract)
         | none => return (← rough.discard v twelve bid, none)
