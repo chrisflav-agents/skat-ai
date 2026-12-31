@@ -64,9 +64,9 @@ structure Settings where
   `stopMs` with the worlds solved by then (`solveTimed`), instead of in batches whose first
   one is always solved (`solveBatches`).
   -/
-  anytime : Bool := false
+  anytime : Bool := true
   /-- Milliseconds of a card decision after which it uses the worlds solved so far (`anytime`). -/
-  stopMs : Nat := 7000
+  stopMs : Nat := 6500
   /-- Tasks solving the worlds of a card decision (`anytime`); the harness gives one CPU. -/
   solvers : Nat := 1
   /-- Print every decision's evaluation and timing on stderr. -/
@@ -82,7 +82,7 @@ structure Settings where
   Bidding and the hand game from the value network with calibrated win rates and sampled
   skats (`SkatAi.Bidding`), instead of the engine's `valueOptions`.
   -/
-  skatView : Bool := false
+  skatView : Bool := true
   /-- Skats sampled per evaluation of a pickup (`skatView`). -/
   skats : Nat := 24
   /-- Game kinds and discards per sampled skat (`skatView`). -/
@@ -92,7 +92,7 @@ structure Settings where
   Choose game and discard after picking up by the calibrated value network (the kept ten
   cards as a hand game, `SkatAi.skatOptions`) instead of solving sampled deals (`skatView`).
   -/
-  skatNet : Bool := false
+  skatNet : Bool := true
   /-- Discards per game kind with `skatNet`. -/
   netDiscards : Nat := 4
   /-- Open-hand to real win probability, per game kind (`skatView`, `calibrateSkat`). -/
