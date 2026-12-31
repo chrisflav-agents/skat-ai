@@ -125,6 +125,7 @@ against each other.
 | the same, paired against the house agent | +5.37 [−0.62, +11.36] | 100 |
 | defaults − house agent | +14.02 [+8.89, +19.15] | 100 |
 | first release − house agent | +8.65 [+1.93, +15.37] | 100 |
+
 With the defaults skat-ai declares fewer games against the house agent and loses fewer of
 them: 231 games of which 88% won, against 298 games and 76% for the first release. The
 longest answer was 6.50 s in card play and 0.08 s in the auction (first release: 7.0 s in
