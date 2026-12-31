@@ -39,16 +39,38 @@ structure Calibration where
   null : Float × Float
 deriving Repr, Inhabited
 
+/-- The curve of a game kind, hand or after picking up. -/
+def Calibration.coeffs (c : Calibration) (kind : GameKind) (hand : Bool) : Float × Float :=
+  match kind, hand with
+  | .null, _ => c.null
+  | .grand, true => c.grandHand
+  | .grand, false => c.grand
+  | .suit _, true => c.suitHand
+  | .suit _, false => c.suit
+
 def Calibration.apply (c : Calibration) (kind : GameKind) (hand : Bool) (p : Float) : Float :=
-  let (a, b) := match kind, hand with
-    | .null, _ => c.null
-    | .grand, true => c.grandHand
-    | .grand, false => c.grand
-    | .suit _, true => c.suitHand
-    | .suit _, false => c.suit
+  let (a, b) := c.coeffs kind hand
   let p := min (1.0 - 1.0e-4) (max 1.0e-4 p)
   let z := a + b * Float.log (p / (1.0 - p))
   1.0 / (1.0 + Float.exp (-z))
+
+/-- The open-hand win probability that `apply` maps to `q`. -/
+def Calibration.invert (c : Calibration) (kind : GameKind) (hand : Bool) (q : Float) : Float :=
+  let (a, b) := c.coeffs kind hand
+  let q := min (1.0 - 1.0e-6) (max 1.0e-6 q)
+  let z := (Float.log (q / (1.0 - q)) - a) / b
+  1.0 / (1.0 + Float.exp (-z))
+
+/--
+Shift the logit of the calibrated win rates of a game kind (hand and after picking up) by
+`d`: positive values bid and declare that kind more readily.
+-/
+def Calibration.shift (c : Calibration) (kind : GameKind) (d : Float) : Calibration :=
+  let up (ab : Float × Float) := (ab.1 + d, ab.2)
+  match kind with
+  | .null => { c with null := up c.null }
+  | .grand => { c with grandHand := up c.grandHand, grand := up c.grand }
+  | .suit _ => { c with suitHand := up c.suitHand, suit := up c.suit }
 
 /-- Fitted to games of random hands played out by the house agent (see the README). -/
 def defaultCalibration : Calibration :=

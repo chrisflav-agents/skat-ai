@@ -1,0 +1,774 @@
+== fm40 (/tmp/subs/fm40)
+== shard 28 of 48: 4 of 100 jobs
+  full league: 4 jobs
+[skat-ai] bid: 32 ms
+[skat-ai] hand game at 18: pickup 36.960661, [Skat.GameKind.suit (Skat.Suit.diamonds) -126.000000, Skat.GameKind.suit (Skat.Suit.diamonds) +-201.000000, Skat.GameKind.suit (Skat.Suit.hearts) -178.000000, Skat.GameKind.suit (Skat.Suit.hearts) +-224.000000, Skat.GameKind.suit (Skat.Suit.spades) -147.000000, Skat.GameKind.suit (Skat.Suit.spades) +-229.000000, Skat.GameKind.suit (Skat.Suit.clubs) -198.000000, Skat.GameKind.suit (Skat.Suit.clubs) +-252.000000, Skat.GameKind.grand -179.000000, Skat.GameKind.grand +-389.000000, Skat.GameKind.null -159.000000, Skat.GameKind.null +-207.000000]
+[skat-ai] hand game: 31 ms
+[skat-ai] discard: 4 ms
+[skat-ai] declare suit hand false announced false bid 18: win rate 0.974700, open-hand 0.984577
+[skat-ai] play: 20 of 32 worlds in 3590 ms
+[skat-ai] play: 3594 ms
+[skat-ai] play: 32 of 32 worlds in 977 ms
+[skat-ai] play: 977 ms
+[skat-ai] play: 32 of 32 worlds in 799 ms
+[skat-ai] play: 802 ms
+[skat-ai] play: 32 of 32 worlds in 217 ms
+[skat-ai] play: 219 ms
+[skat-ai] play: 32 of 32 worlds in 242 ms
+[skat-ai] play: 244 ms
+[skat-ai] play: 32 of 32 worlds in 141 ms
+[skat-ai] play: 142 ms
+[skat-ai] play: 32 of 32 worlds in 104 ms
+[skat-ai] play: 105 ms
+[skat-ai] play: 32 of 32 worlds in 81 ms
+[skat-ai] play: 83 ms
+[skat-ai] play: 32 of 32 worlds in 53 ms
+[skat-ai] play: 54 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 21 ms
+[skat-ai] play: 32 of 32 worlds in 1556 ms
+[skat-ai] play: 1558 ms
+[skat-ai] play: 32 of 32 worlds in 742 ms
+[skat-ai] play: 744 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 3 ms
+[skat-ai] play: 32 of 32 worlds in 130 ms
+[skat-ai] play: 132 ms
+[skat-ai] play: 32 of 32 worlds in 110 ms
+[skat-ai] play: 112 ms
+[skat-ai] play: 32 of 32 worlds in 72 ms
+[skat-ai] play: 73 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 36 ms
+[skat-ai] bid: 27 ms
+[skat-ai] play: 32 of 32 worlds in 1278 ms
+[skat-ai] play: 1279 ms
+[skat-ai] play: 32 of 32 worlds in 1827 ms
+[skat-ai] play: 1827 ms
+[skat-ai] play: 32 of 32 worlds in 287 ms
+[skat-ai] play: 287 ms
+[skat-ai] play: 32 of 32 worlds in 249 ms
+[skat-ai] play: 251 ms
+[skat-ai] play: 32 of 32 worlds in 129 ms
+[skat-ai] play: 131 ms
+[skat-ai] play: 32 of 32 worlds in 115 ms
+[skat-ai] play: 116 ms
+[skat-ai] play: 32 of 32 worlds in 90 ms
+[skat-ai] play: 92 ms
+[skat-ai] play: 32 of 32 worlds in 65 ms
+[skat-ai] play: 65 ms
+[skat-ai] play: 32 of 32 worlds in 50 ms
+[skat-ai] play: 50 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 23 ms
+[skat-ai] bid: 27 ms
+[skat-ai] bid: 32 ms
+[skat-ai] play: 32 of 32 worlds in 1329 ms
+[skat-ai] play: 1329 ms
+[skat-ai] play: 32 of 32 worlds in 1241 ms
+[skat-ai] play: 1243 ms
+[skat-ai] play: 32 of 32 worlds in 1805 ms
+[skat-ai] play: 1807 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 273 ms
+[skat-ai] play: 274 ms
+[skat-ai] play: 32 of 32 worlds in 249 ms
+[skat-ai] play: 250 ms
+[skat-ai] play: 32 of 32 worlds in 177 ms
+[skat-ai] play: 177 ms
+[skat-ai] play: 32 of 32 worlds in 187 ms
+[skat-ai] play: 188 ms
+[skat-ai] play: 32 of 32 worlds in 164 ms
+[skat-ai] play: 166 ms
+[skat-ai] play: 32 of 32 worlds in 147 ms
+[skat-ai] play: 147 ms
+[skat-ai] play: 32 of 32 worlds in 143 ms
+[skat-ai] play: 144 ms
+[skat-ai] play: 32 of 32 worlds in 99 ms
+[skat-ai] play: 100 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 75 ms
+[skat-ai] play: 77 ms
+[skat-ai] play: 32 of 32 worlds in 66 ms
+[skat-ai] play: 68 ms
+[skat-ai] play: 32 of 32 worlds in 56 ms
+[skat-ai] play: 58 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 23 ms
+[skat-ai] hold: 25 ms
+[skat-ai] bid: 21 ms
+[skat-ai] hand game at 18: pickup 1.552712, [Skat.GameKind.suit (Skat.Suit.diamonds) -130.000000, Skat.GameKind.suit (Skat.Suit.diamonds) +-201.000000, Skat.GameKind.suit (Skat.Suit.hearts) -182.000000, Skat.GameKind.suit (Skat.Suit.hearts) +-226.000000, Skat.GameKind.suit (Skat.Suit.spades) -161.000000, Skat.GameKind.suit (Skat.Suit.spades) +-232.000000, Skat.GameKind.suit (Skat.Suit.clubs) -203.000000, Skat.GameKind.suit (Skat.Suit.clubs) +-254.000000, Skat.GameKind.grand -206.000000, Skat.GameKind.grand +-392.000000, Skat.GameKind.null -159.000000, Skat.GameKind.null +-207.000000]
+[skat-ai] hand game: 20 ms
+[skat-ai] discard: 5 ms
+[skat-ai] declare suit hand false announced false bid 18: win rate 0.964025, open-hand 0.976435
+[skat-ai] play: 22 of 32 worlds in 4034 ms
+[skat-ai] play: 4036 ms
+[skat-ai] play: 32 of 32 worlds in 1411 ms
+[skat-ai] play: 1411 ms
+[skat-ai] play: 32 of 32 worlds in 1943 ms
+[skat-ai] play: 1943 ms
+[skat-ai] play: 32 of 32 worlds in 763 ms
+[skat-ai] play: 765 ms
+[skat-ai] play: 32 of 32 worlds in 595 ms
+[skat-ai] play: 595 ms
+[skat-ai] play: 32 of 32 worlds in 232 ms
+[skat-ai] play: 234 ms
+[skat-ai] play: 32 of 32 worlds in 269 ms
+[skat-ai] play: 270 ms
+[skat-ai] play: 32 of 32 worlds in 179 ms
+[skat-ai] play: 180 ms
+[skat-ai] play: 32 of 32 worlds in 190 ms
+[skat-ai] play: 191 ms
+[skat-ai] play: 32 of 32 worlds in 143 ms
+[skat-ai] play: 145 ms
+[skat-ai] play: 32 of 32 worlds in 100 ms
+[skat-ai] play: 102 ms
+[skat-ai] play: 32 of 32 worlds in 119 ms
+[skat-ai] play: 121 ms
+[skat-ai] play: 32 of 32 worlds in 83 ms
+[skat-ai] play: 84 ms
+[skat-ai] play: 32 of 32 worlds in 98 ms
+[skat-ai] play: 100 ms
+[skat-ai] play: 32 of 32 worlds in 85 ms
+[skat-ai] play: 87 ms
+[skat-ai] play: 32 of 32 worlds in 70 ms
+[skat-ai] play: 71 ms
+[skat-ai] play: 32 of 32 worlds in 45 ms
+[skat-ai] play: 45 ms
+[skat-ai] play: 32 of 32 worlds in 54 ms
+[skat-ai] play: 56 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 30 ms
+[skat-ai] bid: 23 ms
+[skat-ai] hand game at 18: pickup 36.960661, [Skat.GameKind.suit (Skat.Suit.diamonds) -126.000000, Skat.GameKind.suit (Skat.Suit.diamonds) +-201.000000, Skat.GameKind.suit (Skat.Suit.hearts) -178.000000, Skat.GameKind.suit (Skat.Suit.hearts) +-224.000000, Skat.GameKind.suit (Skat.Suit.spades) -147.000000, Skat.GameKind.suit (Skat.Suit.spades) +-229.000000, Skat.GameKind.suit (Skat.Suit.clubs) -198.000000, Skat.GameKind.suit (Skat.Suit.clubs) +-252.000000, Skat.GameKind.grand -179.000000, Skat.GameKind.grand +-389.000000, Skat.GameKind.null -159.000000, Skat.GameKind.null +-207.000000]
+[skat-ai] hand game: 21 ms
+[skat-ai] discard: 4 ms
+[skat-ai] declare suit hand false announced false bid 18: win rate 0.974700, open-hand 0.984577
+[skat-ai] play: 25 of 32 worlds in 3985 ms
+[skat-ai] play: 3985 ms
+[skat-ai] play: 32 of 32 worlds in 1508 ms
+[skat-ai] play: 1510 ms
+[skat-ai] play: 32 of 32 worlds in 754 ms
+[skat-ai] play: 756 ms
+[skat-ai] play: 32 of 32 worlds in 862 ms
+[skat-ai] play: 862 ms
+[skat-ai] play: 32 of 32 worlds in 464 ms
+[skat-ai] play: 464 ms
+[skat-ai] play: 32 of 32 worlds in 291 ms
+[skat-ai] play: 291 ms
+[skat-ai] play: 32 of 32 worlds in 327 ms
+[skat-ai] play: 329 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 130 ms
+[skat-ai] play: 132 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 107 ms
+[skat-ai] play: 108 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 87 ms
+[skat-ai] play: 88 ms
+[skat-ai] play: 3 ms
+[skat-ai] play: 32 of 32 worlds in 81 ms
+[skat-ai] play: 83 ms
+[skat-ai] play: 32 of 32 worlds in 72 ms
+[skat-ai] play: 74 ms
+[skat-ai] play: 32 of 32 worlds in 50 ms
+[skat-ai] play: 52 ms
+[skat-ai] play: 32 of 32 worlds in 72 ms
+[skat-ai] play: 74 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] hold: 21 ms
+[skat-ai] hold: 21 ms
+[skat-ai] hold: 21 ms
+[skat-ai] hold: 23 ms
+[skat-ai] hold: 27 ms
+[skat-ai] hold: 23 ms
+[skat-ai] hold: 23 ms
+[skat-ai] hold: 25 ms
+[skat-ai] hold: 20 ms
+[skat-ai] hold: 23 ms
+[skat-ai] hand game at 36: pickup 70.081408, [Skat.GameKind.suit (Skat.Suit.diamonds) 73.000000, Skat.GameKind.suit (Skat.Suit.diamonds) +-72.000000, Skat.GameKind.suit (Skat.Suit.hearts) -160.000000, Skat.GameKind.suit (Skat.Suit.hearts) +-221.000000, Skat.GameKind.suit (Skat.Suit.spades) 87.000000, Skat.GameKind.suit (Skat.Suit.spades) +-121.000000, Skat.GameKind.suit (Skat.Suit.clubs) -177.000000, Skat.GameKind.suit (Skat.Suit.clubs) +-246.000000, Skat.GameKind.grand 101.000000, Skat.GameKind.grand +-236.000000, Skat.GameKind.null -230.000000, Skat.GameKind.null +-207.000000]
+[skat-ai] hand game: 23 ms
+[skat-ai] declare grand hand true announced false bid 36: win rate 0.877903, open-hand 0.791264
+[skat-ai] play: 32 of 32 worlds in 3458 ms
+[skat-ai] play: 3460 ms
+[skat-ai] play: 32 of 32 worlds in 1211 ms
+[skat-ai] play: 1211 ms
+[skat-ai] play: 32 of 32 worlds in 371 ms
+[skat-ai] play: 371 ms
+[skat-ai] play: 32 of 32 worlds in 243 ms
+[skat-ai] play: 245 ms
+[skat-ai] play: 32 of 32 worlds in 184 ms
+[skat-ai] play: 186 ms
+[skat-ai] play: 32 of 32 worlds in 102 ms
+[skat-ai] play: 102 ms
+[skat-ai] play: 32 of 32 worlds in 89 ms
+[skat-ai] play: 91 ms
+[skat-ai] play: 32 of 32 worlds in 83 ms
+[skat-ai] play: 85 ms
+[skat-ai] play: 32 of 32 worlds in 41 ms
+[skat-ai] play: 44 ms
+[skat-ai] play: 3 ms
+[skat-ai] bid: 28 ms
+[skat-ai] play: 6 of 32 worlds in 3104 ms
+[skat-ai] play: 3106 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 843 ms
+[skat-ai] play: 843 ms
+[skat-ai] play: 32 of 32 worlds in 143 ms
+[skat-ai] play: 143 ms
+[skat-ai] play: 32 of 32 worlds in 110 ms
+[skat-ai] play: 112 ms
+[skat-ai] play: 32 of 32 worlds in 107 ms
+[skat-ai] play: 109 ms
+[skat-ai] play: 32 of 32 worlds in 101 ms
+[skat-ai] play: 102 ms
+[skat-ai] play: 3 ms
+[skat-ai] play: 32 of 32 worlds in 94 ms
+[skat-ai] play: 96 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 21 ms
+[skat-ai] bid: 25 ms
+[skat-ai] bid: 25 ms
+[skat-ai] bid: 27 ms
+[skat-ai] bid: 27 ms
+[skat-ai] bid: 42 ms
+[skat-ai] bid: 34 ms
+[skat-ai] bid: 27 ms
+[skat-ai] bid: 29 ms
+[skat-ai] bid: 28 ms
+[skat-ai] bid: 23 ms
+[skat-ai] play: 3 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 445 ms
+[skat-ai] play: 447 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 184 ms
+[skat-ai] play: 185 ms
+[skat-ai] play: 32 of 32 worlds in 157 ms
+[skat-ai] play: 157 ms
+[skat-ai] play: 32 of 32 worlds in 122 ms
+[skat-ai] play: 125 ms
+[skat-ai] play: 32 of 32 worlds in 86 ms
+[skat-ai] play: 87 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 25 ms
+[skat-ai] bid: 27 ms
+[skat-ai] bid: 23 ms
+[skat-ai] bid: 28 ms
+[skat-ai] bid: 27 ms
+[skat-ai] bid: 27 ms
+[skat-ai] bid: 29 ms
+[skat-ai] bid: 26 ms
+[skat-ai] bid: 21 ms
+[skat-ai] bid: 23 ms
+[skat-ai] bid: 27 ms
+[skat-ai] bid: 23 ms
+[skat-ai] play: 6 of 32 worlds in 3282 ms
+[skat-ai] play: 3284 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 835 ms
+[skat-ai] play: 835 ms
+[skat-ai] play: 32 of 32 worlds in 300 ms
+[skat-ai] play: 300 ms
+[skat-ai] play: 32 of 32 worlds in 404 ms
+[skat-ai] play: 404 ms
+[skat-ai] play: 32 of 32 worlds in 147 ms
+[skat-ai] play: 148 ms
+[skat-ai] play: 32 of 32 worlds in 152 ms
+[skat-ai] play: 154 ms
+[skat-ai] play: 32 of 32 worlds in 145 ms
+[skat-ai] play: 146 ms
+[skat-ai] play: 32 of 32 worlds in 122 ms
+[skat-ai] play: 123 ms
+[skat-ai] play: 32 of 32 worlds in 112 ms
+[skat-ai] play: 114 ms
+[skat-ai] play: 32 of 32 worlds in 102 ms
+[skat-ai] play: 103 ms
+[skat-ai] play: 32 of 32 worlds in 104 ms
+[skat-ai] play: 106 ms
+[skat-ai] play: 32 of 32 worlds in 74 ms
+[skat-ai] play: 76 ms
+[skat-ai] play: 32 of 32 worlds in 72 ms
+[skat-ai] play: 73 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 52 ms
+[skat-ai] play: 53 ms
+[skat-ai] play: 3 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 23 ms
+[skat-ai] hold: 27 ms
+[skat-ai] bid: 24 ms
+[skat-ai] hold: 21 ms
+[skat-ai] bid: 27 ms
+[skat-ai] hold: 29 ms
+[skat-ai] bid: 29 ms
+[skat-ai] hold: 29 ms
+[skat-ai] bid: 29 ms
+[skat-ai] hold: 29 ms
+[skat-ai] bid: 27 ms
+[skat-ai] hold: 23 ms
+[skat-ai] bid: 27 ms
+[skat-ai] hold: 27 ms
+[skat-ai] bid: 25 ms
+[skat-ai] hold: 25 ms
+[skat-ai] bid: 27 ms
+[skat-ai] hold: 34 ms
+[skat-ai] bid: 42 ms
+[skat-ai] hold: 20 ms
+[skat-ai] bid: 34 ms
+[skat-ai] hand game at 36: pickup 70.081408, [Skat.GameKind.suit (Skat.Suit.diamonds) 73.000000, Skat.GameKind.suit (Skat.Suit.diamonds) +-72.000000, Skat.GameKind.suit (Skat.Suit.hearts) -160.000000, Skat.GameKind.suit (Skat.Suit.hearts) +-221.000000, Skat.GameKind.suit (Skat.Suit.spades) 87.000000, Skat.GameKind.suit (Skat.Suit.spades) +-121.000000, Skat.GameKind.suit (Skat.Suit.clubs) -177.000000, Skat.GameKind.suit (Skat.Suit.clubs) +-246.000000, Skat.GameKind.grand 101.000000, Skat.GameKind.grand +-236.000000, Skat.GameKind.null -230.000000, Skat.GameKind.null +-207.000000]
+[skat-ai] hand game: 39 ms
+[skat-ai] declare grand hand true announced false bid 36: win rate 0.877903, open-hand 0.791264
+[skat-ai] play: 32 of 32 worlds in 3712 ms
+[skat-ai] play: 3713 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 1257 ms
+[skat-ai] play: 1258 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 297 ms
+[skat-ai] play: 301 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 190 ms
+[skat-ai] play: 192 ms
+[skat-ai] play: 32 of 32 worlds in 169 ms
+[skat-ai] play: 171 ms
+[skat-ai] play: 32 of 32 worlds in 142 ms
+[skat-ai] play: 144 ms
+[skat-ai] play: 32 of 32 worlds in 122 ms
+[skat-ai] play: 123 ms
+[skat-ai] play: 32 of 32 worlds in 140 ms
+[skat-ai] play: 142 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 119 ms
+[skat-ai] play: 121 ms
+[skat-ai] play: 32 of 32 worlds in 87 ms
+[skat-ai] play: 89 ms
+[skat-ai] play: 32 of 32 worlds in 79 ms
+[skat-ai] play: 81 ms
+[skat-ai] play: 32 of 32 worlds in 57 ms
+[skat-ai] play: 59 ms
+[skat-ai] play: 32 of 32 worlds in 54 ms
+[skat-ai] play: 56 ms
+[skat-ai] play: 32 of 32 worlds in 54 ms
+[skat-ai] play: 56 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 23 ms
+[skat-ai] hold: 23 ms
+[skat-ai] hold: 18 ms
+[skat-ai] hold: 19 ms
+[skat-ai] hold: 19 ms
+[skat-ai] hold: 21 ms
+[skat-ai] hold: 23 ms
+[skat-ai] hold: 30 ms
+[skat-ai] hold: 21 ms
+[skat-ai] hold: 20 ms
+[skat-ai] hold: 24 ms
+[skat-ai] hand game at 36: pickup 70.081408, [Skat.GameKind.suit (Skat.Suit.diamonds) 73.000000, Skat.GameKind.suit (Skat.Suit.diamonds) +-72.000000, Skat.GameKind.suit (Skat.Suit.hearts) -160.000000, Skat.GameKind.suit (Skat.Suit.hearts) +-221.000000, Skat.GameKind.suit (Skat.Suit.spades) 87.000000, Skat.GameKind.suit (Skat.Suit.spades) +-121.000000, Skat.GameKind.suit (Skat.Suit.clubs) -177.000000, Skat.GameKind.suit (Skat.Suit.clubs) +-246.000000, Skat.GameKind.grand 101.000000, Skat.GameKind.grand +-236.000000, Skat.GameKind.null -230.000000, Skat.GameKind.null +-207.000000]
+[skat-ai] hand game: 21 ms
+[skat-ai] declare grand hand true announced false bid 36: win rate 0.877903, open-hand 0.791264
+[skat-ai] play: 32 of 32 worlds in 3459 ms
+[skat-ai] play: 3460 ms
+[skat-ai] play: 28 of 32 worlds in 3950 ms
+[skat-ai] play: 3951 ms
+[skat-ai] play: 32 of 32 worlds in 1173 ms
+[skat-ai] play: 1174 ms
+[skat-ai] play: 32 of 32 worlds in 402 ms
+[skat-ai] play: 405 ms
+[skat-ai] play: 32 of 32 worlds in 303 ms
+[skat-ai] play: 305 ms
+[skat-ai] play: 32 of 32 worlds in 314 ms
+[skat-ai] play: 314 ms
+[skat-ai] play: 32 of 32 worlds in 163 ms
+[skat-ai] play: 164 ms
+[skat-ai] play: 32 of 32 worlds in 168 ms
+[skat-ai] play: 168 ms
+[skat-ai] play: 32 of 32 worlds in 162 ms
+[skat-ai] play: 163 ms
+[skat-ai] play: 32 of 32 worlds in 129 ms
+[skat-ai] play: 131 ms
+[skat-ai] play: 32 of 32 worlds in 144 ms
+[skat-ai] play: 146 ms
+[skat-ai] play: 32 of 32 worlds in 135 ms
+[skat-ai] play: 137 ms
+[skat-ai] play: 32 of 32 worlds in 119 ms
+[skat-ai] play: 121 ms
+[skat-ai] play: 32 of 32 worlds in 99 ms
+[skat-ai] play: 100 ms
+[skat-ai] play: 32 of 32 worlds in 81 ms
+[skat-ai] play: 83 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 66 ms
+[skat-ai] play: 68 ms
+[skat-ai] play: 32 of 32 worlds in 39 ms
+[skat-ai] play: 40 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 3 ms
+[skat-ai] hold: 18 ms
+[skat-ai] play: 32 of 32 worlds in 3442 ms
+[skat-ai] play: 3445 ms
+[skat-ai] play: 32 of 32 worlds in 395 ms
+[skat-ai] play: 397 ms
+[skat-ai] play: 32 of 32 worlds in 205 ms
+[skat-ai] play: 205 ms
+[skat-ai] play: 32 of 32 worlds in 182 ms
+[skat-ai] play: 183 ms
+[skat-ai] play: 32 of 32 worlds in 149 ms
+[skat-ai] play: 150 ms
+[skat-ai] play: 32 of 32 worlds in 125 ms
+[skat-ai] play: 127 ms
+[skat-ai] play: 32 of 32 worlds in 119 ms
+[skat-ai] play: 121 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 69 ms
+[skat-ai] play: 70 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 28 ms
+[skat-ai] play: 32 of 32 worlds in 1415 ms
+[skat-ai] play: 1415 ms
+[skat-ai] play: 32 of 32 worlds in 514 ms
+[skat-ai] play: 514 ms
+[skat-ai] play: 32 of 32 worlds in 203 ms
+[skat-ai] play: 203 ms
+[skat-ai] play: 32 of 32 worlds in 252 ms
+[skat-ai] play: 253 ms
+[skat-ai] play: 32 of 32 worlds in 170 ms
+[skat-ai] play: 171 ms
+[skat-ai] play: 3 ms
+[skat-ai] play: 32 of 32 worlds in 120 ms
+[skat-ai] play: 121 ms
+[skat-ai] play: 32 of 32 worlds in 79 ms
+[skat-ai] play: 80 ms
+[skat-ai] play: 32 of 32 worlds in 58 ms
+[skat-ai] play: 60 ms
+[skat-ai] play: 3 ms
+[skat-ai] bid: 25 ms
+[skat-ai] hand game at 18: pickup 14.070490, [Skat.GameKind.suit (Skat.Suit.diamonds) -82.000000, Skat.GameKind.suit (Skat.Suit.diamonds) +-196.000000, Skat.GameKind.suit (Skat.Suit.hearts) -68.000000, Skat.GameKind.suit (Skat.Suit.hearts) +-207.000000, Skat.GameKind.suit (Skat.Suit.spades) -60.000000, Skat.GameKind.suit (Skat.Suit.spades) +-218.000000, Skat.GameKind.suit (Skat.Suit.clubs) -187.000000, Skat.GameKind.suit (Skat.Suit.clubs) +-244.000000, Skat.GameKind.grand -93.000000, Skat.GameKind.grand +-372.000000, Skat.GameKind.null -159.000000, Skat.GameKind.null +-207.000000]
+[skat-ai] hand game: 21 ms
+[skat-ai] discard: 7 ms
+[skat-ai] declare grand hand false announced false bid 18: win rate 0.901689, open-hand 0.846921
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 130 ms
+[skat-ai] play: 130 ms
+[skat-ai] play: 32 of 32 worlds in 99 ms
+[skat-ai] play: 101 ms
+[skat-ai] play: 32 of 32 worlds in 107 ms
+[skat-ai] play: 109 ms
+[skat-ai] play: 32 of 32 worlds in 87 ms
+[skat-ai] play: 87 ms
+[skat-ai] play: 32 of 32 worlds in 53 ms
+[skat-ai] play: 54 ms
+[skat-ai] play: 32 of 32 worlds in 40 ms
+[skat-ai] play: 42 ms
+[skat-ai] play: 3 ms
+[skat-ai] bid: 32 ms
+[skat-ai] bid: 28 ms
+[skat-ai] hand game at 18: pickup 14.070490, [Skat.GameKind.suit (Skat.Suit.diamonds) -82.000000, Skat.GameKind.suit (Skat.Suit.diamonds) +-196.000000, Skat.GameKind.suit (Skat.Suit.hearts) -68.000000, Skat.GameKind.suit (Skat.Suit.hearts) +-207.000000, Skat.GameKind.suit (Skat.Suit.spades) -60.000000, Skat.GameKind.suit (Skat.Suit.spades) +-218.000000, Skat.GameKind.suit (Skat.Suit.clubs) -187.000000, Skat.GameKind.suit (Skat.Suit.clubs) +-244.000000, Skat.GameKind.grand -93.000000, Skat.GameKind.grand +-372.000000, Skat.GameKind.null -159.000000, Skat.GameKind.null +-207.000000]
+[skat-ai] hand game: 29 ms
+[skat-ai] discard: 4 ms
+[skat-ai] declare grand hand false announced false bid 18: win rate 0.901689, open-hand 0.846921
+[skat-ai] play: 32 of 32 worlds in 3273 ms
+[skat-ai] play: 3273 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 568 ms
+[skat-ai] play: 569 ms
+[skat-ai] play: 3 ms
+[skat-ai] play: 32 of 32 worlds in 230 ms
+[skat-ai] play: 232 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 197 ms
+[skat-ai] play: 197 ms
+[skat-ai] play: 32 of 32 worlds in 194 ms
+[skat-ai] play: 194 ms
+[skat-ai] play: 32 of 32 worlds in 107 ms
+[skat-ai] play: 109 ms
+[skat-ai] play: 32 of 32 worlds in 122 ms
+[skat-ai] play: 124 ms
+[skat-ai] play: 32 of 32 worlds in 90 ms
+[skat-ai] play: 91 ms
+[skat-ai] play: 32 of 32 worlds in 111 ms
+[skat-ai] play: 113 ms
+[skat-ai] play: 32 of 32 worlds in 69 ms
+[skat-ai] play: 71 ms
+[skat-ai] play: 32 of 32 worlds in 93 ms
+[skat-ai] play: 95 ms
+[skat-ai] play: 32 of 32 worlds in 57 ms
+[skat-ai] play: 58 ms
+[skat-ai] play: 32 of 32 worlds in 66 ms
+[skat-ai] play: 67 ms
+[skat-ai] play: 32 of 32 worlds in 36 ms
+[skat-ai] play: 37 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 25 ms
+[skat-ai] hold: 21 ms
+[skat-ai] hand game at 18: pickup 14.070490, [Skat.GameKind.suit (Skat.Suit.diamonds) -82.000000, Skat.GameKind.suit (Skat.Suit.diamonds) +-196.000000, Skat.GameKind.suit (Skat.Suit.hearts) -68.000000, Skat.GameKind.suit (Skat.Suit.hearts) +-207.000000, Skat.GameKind.suit (Skat.Suit.spades) -60.000000, Skat.GameKind.suit (Skat.Suit.spades) +-218.000000, Skat.GameKind.suit (Skat.Suit.clubs) -187.000000, Skat.GameKind.suit (Skat.Suit.clubs) +-244.000000, Skat.GameKind.grand -93.000000, Skat.GameKind.grand +-372.000000, Skat.GameKind.null -159.000000, Skat.GameKind.null +-207.000000]
+[skat-ai] hand game: 19 ms
+[skat-ai] discard: 4 ms
+[skat-ai] declare grand hand false announced false bid 18: win rate 0.901689, open-hand 0.846921
+[skat-ai] play: 32 of 32 worlds in 1587 ms
+[skat-ai] play: 1589 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 907 ms
+[skat-ai] play: 909 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 271 ms
+[skat-ai] play: 274 ms
+[skat-ai] play: 32 of 32 worlds in 222 ms
+[skat-ai] play: 223 ms
+[skat-ai] play: 32 of 32 worlds in 224 ms
+[skat-ai] play: 225 ms
+[skat-ai] play: 32 of 32 worlds in 162 ms
+[skat-ai] play: 163 ms
+[skat-ai] play: 32 of 32 worlds in 165 ms
+[skat-ai] play: 168 ms
+[skat-ai] play: 32 of 32 worlds in 83 ms
+[skat-ai] play: 83 ms
+[skat-ai] play: 32 of 32 worlds in 97 ms
+[skat-ai] play: 98 ms
+[skat-ai] play: 32 of 32 worlds in 107 ms
+[skat-ai] play: 108 ms
+[skat-ai] play: 32 of 32 worlds in 72 ms
+[skat-ai] play: 73 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 57 ms
+[skat-ai] play: 57 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 40 ms
+[skat-ai] play: 43 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 3 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 25 ms
+[skat-ai] hold: 25 ms
+[skat-ai] play: 32 of 32 worlds in 3731 ms
+[skat-ai] play: 3733 ms
+[skat-ai] play: 32 of 32 worlds in 1594 ms
+[skat-ai] play: 1594 ms
+[skat-ai] play: 32 of 32 worlds in 651 ms
+[skat-ai] play: 653 ms
+[skat-ai] play: 3 ms
+[skat-ai] play: 32 of 32 worlds in 635 ms
+[skat-ai] play: 635 ms
+[skat-ai] play: 32 of 32 worlds in 517 ms
+[skat-ai] play: 517 ms
+[skat-ai] play: 32 of 32 worlds in 463 ms
+[skat-ai] play: 464 ms
+[skat-ai] play: 32 of 32 worlds in 261 ms
+[skat-ai] play: 262 ms
+[skat-ai] play: 32 of 32 worlds in 204 ms
+[skat-ai] play: 207 ms
+[skat-ai] play: 32 of 32 worlds in 153 ms
+[skat-ai] play: 154 ms
+[skat-ai] play: 32 of 32 worlds in 139 ms
+[skat-ai] play: 140 ms
+[skat-ai] play: 32 of 32 worlds in 120 ms
+[skat-ai] play: 120 ms
+[skat-ai] play: 32 of 32 worlds in 117 ms
+[skat-ai] play: 119 ms
+[skat-ai] play: 32 of 32 worlds in 116 ms
+[skat-ai] play: 117 ms
+[skat-ai] play: 32 of 32 worlds in 105 ms
+[skat-ai] play: 106 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 47 ms
+[skat-ai] play: 49 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 32 ms
+[skat-ai] hand game at 18: pickup 21.128231, [Skat.GameKind.suit (Skat.Suit.diamonds) -158.000000, Skat.GameKind.suit (Skat.Suit.diamonds) +-204.000000, Skat.GameKind.suit (Skat.Suit.hearts) -164.000000, Skat.GameKind.suit (Skat.Suit.hearts) +-216.000000, Skat.GameKind.suit (Skat.Suit.spades) -31.000000, Skat.GameKind.suit (Skat.Suit.spades) +-218.000000, Skat.GameKind.suit (Skat.Suit.clubs) -186.000000, Skat.GameKind.suit (Skat.Suit.clubs) +-243.000000, Skat.GameKind.grand -170.000000, Skat.GameKind.grand +-378.000000, Skat.GameKind.null -159.000000, Skat.GameKind.null +-207.000000]
+[skat-ai] hand game: 32 ms
+[skat-ai] discard: 7 ms
+[skat-ai] declare suit hand false announced false bid 18: win rate 0.836330, open-hand 0.852129
+[skat-ai] play: 14 of 32 worlds in 3845 ms
+[skat-ai] play: 3845 ms
+[skat-ai] play: 32 of 32 worlds in 1131 ms
+[skat-ai] play: 1131 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 126 ms
+[skat-ai] play: 127 ms
+[skat-ai] play: 32 of 32 worlds in 162 ms
+[skat-ai] play: 163 ms
+[skat-ai] play: 32 of 32 worlds in 91 ms
+[skat-ai] play: 91 ms
+[skat-ai] play: 32 of 32 worlds in 73 ms
+[skat-ai] play: 74 ms
+[skat-ai] play: 32 of 32 worlds in 40 ms
+[skat-ai] play: 41 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 21 ms
+[skat-ai] bid: 19 ms
+[skat-ai] play: 32 of 32 worlds in 1252 ms
+[skat-ai] play: 1255 ms
+[skat-ai] play: 32 of 32 worlds in 1033 ms
+[skat-ai] play: 1035 ms
+[skat-ai] play: 32 of 32 worlds in 202 ms
+[skat-ai] play: 203 ms
+[skat-ai] play: 32 of 32 worlds in 210 ms
+[skat-ai] play: 210 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 106 ms
+[skat-ai] play: 107 ms
+[skat-ai] play: 32 of 32 worlds in 76 ms
+[skat-ai] play: 78 ms
+[skat-ai] play: 3 ms
+[skat-ai] play: 32 of 32 worlds in 74 ms
+[skat-ai] play: 76 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 27 ms
+[skat-ai] bid: 30 ms
+[skat-ai] play: 32 of 32 worlds in 1506 ms
+[skat-ai] play: 1508 ms
+[skat-ai] play: 32 of 32 worlds in 1034 ms
+[skat-ai] play: 1034 ms
+[skat-ai] play: 32 of 32 worlds in 262 ms
+[skat-ai] play: 262 ms
+[skat-ai] play: 32 of 32 worlds in 143 ms
+[skat-ai] play: 143 ms
+[skat-ai] play: 32 of 32 worlds in 130 ms
+[skat-ai] play: 131 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 96 ms
+[skat-ai] play: 97 ms
+[skat-ai] play: 32 of 32 worlds in 62 ms
+[skat-ai] play: 62 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 29 ms
+[skat-ai] bid: 30 ms
+[skat-ai] bid: 29 ms
+[skat-ai] play: 32 of 32 worlds in 1292 ms
+[skat-ai] play: 1292 ms
+[skat-ai] play: 32 of 32 worlds in 1294 ms
+[skat-ai] play: 1294 ms
+[skat-ai] play: 32 of 32 worlds in 1018 ms
+[skat-ai] play: 1020 ms
+[skat-ai] play: 32 of 32 worlds in 849 ms
+[skat-ai] play: 849 ms
+[skat-ai] play: 32 of 32 worlds in 559 ms
+[skat-ai] play: 559 ms
+[skat-ai] play: 32 of 32 worlds in 198 ms
+[skat-ai] play: 200 ms
+[skat-ai] play: 32 of 32 worlds in 330 ms
+[skat-ai] play: 332 ms
+[skat-ai] play: 32 of 32 worlds in 144 ms
+[skat-ai] play: 144 ms
+[skat-ai] play: 32 of 32 worlds in 152 ms
+[skat-ai] play: 152 ms
+[skat-ai] play: 32 of 32 worlds in 137 ms
+[skat-ai] play: 137 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 103 ms
+[skat-ai] play: 104 ms
+[skat-ai] play: 32 of 32 worlds in 105 ms
+[skat-ai] play: 107 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 3 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 82 ms
+[skat-ai] play: 83 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 3 ms
+[skat-ai] bid: 26 ms
+[skat-ai] hold: 23 ms
+[skat-ai] bid: 23 ms
+[skat-ai] hand game at 18: pickup 11.938312, [Skat.GameKind.suit (Skat.Suit.diamonds) -161.000000, Skat.GameKind.suit (Skat.Suit.diamonds) +-205.000000, Skat.GameKind.suit (Skat.Suit.hearts) -168.000000, Skat.GameKind.suit (Skat.Suit.hearts) +-217.000000, Skat.GameKind.suit (Skat.Suit.spades) -44.000000, Skat.GameKind.suit (Skat.Suit.spades) +-218.000000, Skat.GameKind.suit (Skat.Suit.clubs) -191.000000, Skat.GameKind.suit (Skat.Suit.clubs) +-245.000000, Skat.GameKind.grand -201.000000, Skat.GameKind.grand +-381.000000, Skat.GameKind.null -159.000000, Skat.GameKind.null +-207.000000]
+[skat-ai] hand game: 22 ms
+[skat-ai] discard: 8 ms
+[skat-ai] declare suit hand false announced false bid 18: win rate 0.824223, open-hand 0.838767
+[skat-ai] play: 10 of 32 worlds in 4390 ms
+[skat-ai] play: 4391 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 1642 ms
+[skat-ai] play: 1642 ms
+[skat-ai] play: 32 of 32 worlds in 504 ms
+[skat-ai] play: 507 ms
+[skat-ai] play: 32 of 32 worlds in 427 ms
+[skat-ai] play: 429 ms
+[skat-ai] play: 32 of 32 worlds in 212 ms
+[skat-ai] play: 214 ms
+[skat-ai] play: 32 of 32 worlds in 272 ms
+[skat-ai] play: 274 ms
+[skat-ai] play: 32 of 32 worlds in 169 ms
+[skat-ai] play: 171 ms
+[skat-ai] play: 32 of 32 worlds in 197 ms
+[skat-ai] play: 199 ms
+[skat-ai] play: 32 of 32 worlds in 137 ms
+[skat-ai] play: 138 ms
+[skat-ai] play: 32 of 32 worlds in 149 ms
+[skat-ai] play: 149 ms
+[skat-ai] play: 32 of 32 worlds in 93 ms
+[skat-ai] play: 95 ms
+[skat-ai] play: 32 of 32 worlds in 91 ms
+[skat-ai] play: 92 ms
+[skat-ai] play: 32 of 32 worlds in 99 ms
+[skat-ai] play: 101 ms
+[skat-ai] play: 32 of 32 worlds in 53 ms
+[skat-ai] play: 54 ms
+[skat-ai] play: 32 of 32 worlds in 63 ms
+[skat-ai] play: 65 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 44 ms
+[skat-ai] play: 46 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 25 ms
+[skat-ai] hold: 25 ms
+[skat-ai] bid: 25 ms
+[skat-ai] hand game at 18: pickup 0.912271, [Skat.GameKind.suit (Skat.Suit.diamonds) -163.000000, Skat.GameKind.suit (Skat.Suit.diamonds) +-206.000000, Skat.GameKind.suit (Skat.Suit.hearts) -171.000000, Skat.GameKind.suit (Skat.Suit.hearts) +-219.000000, Skat.GameKind.suit (Skat.Suit.spades) -50.000000, Skat.GameKind.suit (Skat.Suit.spades) +-218.000000, Skat.GameKind.suit (Skat.Suit.clubs) -193.000000, Skat.GameKind.suit (Skat.Suit.clubs) +-246.000000, Skat.GameKind.grand -207.000000, Skat.GameKind.grand +-383.000000, Skat.GameKind.null -159.000000, Skat.GameKind.null +-207.000000]
+[skat-ai] hand game: 23 ms
+[skat-ai] discard: 4 ms
+[skat-ai] declare suit hand false announced false bid 18: win rate 0.798643, open-hand 0.809968
+[skat-ai] play: 11 of 32 worlds in 4584 ms
+[skat-ai] play: 4585 ms
+[skat-ai] play: 32 of 32 worlds in 1058 ms
+[skat-ai] play: 1060 ms
+[skat-ai] play: 32 of 32 worlds in 1069 ms
+[skat-ai] play: 1071 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 526 ms
+[skat-ai] play: 528 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 273 ms
+[skat-ai] play: 275 ms
+[skat-ai] play: 32 of 32 worlds in 175 ms
+[skat-ai] play: 176 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 126 ms
+[skat-ai] play: 127 ms
+[skat-ai] play: 32 of 32 worlds in 101 ms
+[skat-ai] play: 102 ms
+[skat-ai] play: 32 of 32 worlds in 129 ms
+[skat-ai] play: 131 ms
+[skat-ai] play: 32 of 32 worlds in 81 ms
+[skat-ai] play: 81 ms
+[skat-ai] play: 32 of 32 worlds in 93 ms
+[skat-ai] play: 93 ms
+[skat-ai] play: 32 of 32 worlds in 67 ms
+[skat-ai] play: 69 ms
+[skat-ai] play: 32 of 32 worlds in 68 ms
+[skat-ai] play: 71 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 56 ms
+[skat-ai] play: 57 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 3 ms
+  full: 4/4 deals
+== wrote shard 28 of 48 to /task/work/results/full-s31/fm40/28.json.tmp

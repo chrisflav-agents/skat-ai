@@ -28,8 +28,6 @@ def main(argv):
                         res[(j["league"], j["stratum"], j["a"])][i] = d
                     elif j["a"] == opp:
                         res[(j["league"], j["stratum"], j["b"])][i] = -d
-    for (league, stratum, name) in sorted({(l, s) for (l, s, _) in res} and res):
-        pass
     for league, stratum in sorted({(l, s) for (l, s, _) in res}):
         rx, ry = res.get((league, stratum, x), {}), res.get((league, stratum, y), {})
         common = sorted(set(rx) & set(ry))

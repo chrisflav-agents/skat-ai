@@ -1,0 +1,83 @@
+== fs30 (/tmp/subs/fs30)
+== shard 8 of 48: 1 of 100 jobs
+  full league: 1 jobs
+[skat-ai] hold: 21 ms
+[skat-ai] play: 21 of 32 worlds in 3902 ms
+[skat-ai] play: 3902 ms
+[skat-ai] play: 32 of 32 worlds in 1268 ms
+[skat-ai] play: 1270 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 166 ms
+[skat-ai] play: 166 ms
+[skat-ai] play: 32 of 32 worlds in 140 ms
+[skat-ai] play: 141 ms
+[skat-ai] play: 32 of 32 worlds in 125 ms
+[skat-ai] play: 127 ms
+[skat-ai] play: 32 of 32 worlds in 73 ms
+[skat-ai] play: 75 ms
+[skat-ai] play: 3 ms
+[skat-ai] play: 32 of 32 worlds in 50 ms
+[skat-ai] play: 52 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 20 ms
+[skat-ai] play: 32 of 32 worlds in 1513 ms
+[skat-ai] play: 1513 ms
+[skat-ai] play: 32 of 32 worlds in 2039 ms
+[skat-ai] play: 2041 ms
+[skat-ai] play: 32 of 32 worlds in 203 ms
+[skat-ai] play: 204 ms
+[skat-ai] play: 32 of 32 worlds in 218 ms
+[skat-ai] play: 220 ms
+[skat-ai] play: 32 of 32 worlds in 154 ms
+[skat-ai] play: 155 ms
+[skat-ai] play: 32 of 32 worlds in 145 ms
+[skat-ai] play: 147 ms
+[skat-ai] play: 32 of 32 worlds in 89 ms
+[skat-ai] play: 90 ms
+[skat-ai] play: 32 of 32 worlds in 118 ms
+[skat-ai] play: 119 ms
+[skat-ai] play: 32 of 32 worlds in 57 ms
+[skat-ai] play: 59 ms
+[skat-ai] play: 2 ms
+[skat-ai] bid: 21 ms
+[skat-ai] bid: 27 ms
+[skat-ai] bid: 25 ms
+[skat-ai] bid: 21 ms
+[skat-ai] bid: 25 ms
+[skat-ai] bid: 21 ms
+[skat-ai] hold: 21 ms
+[skat-ai] play: 21 of 32 worlds in 4125 ms
+[skat-ai] play: 4128 ms
+[skat-ai] play: 3 ms
+[skat-ai] play: 32 of 32 worlds in 1197 ms
+[skat-ai] play: 1197 ms
+[skat-ai] play: 32 of 32 worlds in 859 ms
+[skat-ai] play: 861 ms
+[skat-ai] play: 32 of 32 worlds in 329 ms
+[skat-ai] play: 331 ms
+[skat-ai] play: 32 of 32 worlds in 226 ms
+[skat-ai] play: 228 ms
+[skat-ai] play: 32 of 32 worlds in 203 ms
+[skat-ai] play: 204 ms
+[skat-ai] play: 32 of 32 worlds in 201 ms
+[skat-ai] play: 202 ms
+[skat-ai] play: 32 of 32 worlds in 140 ms
+[skat-ai] play: 140 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 104 ms
+[skat-ai] play: 105 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 110 ms
+[skat-ai] play: 112 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 32 of 32 worlds in 62 ms
+[skat-ai] play: 64 ms
+[skat-ai] play: 32 of 32 worlds in 73 ms
+[skat-ai] play: 75 ms
+[skat-ai] play: 32 of 32 worlds in 75 ms
+[skat-ai] play: 76 ms
+[skat-ai] play: 2 ms
+[skat-ai] play: 3 ms
+  full: 1/1 deals
+== wrote shard 8 of 48 to /task/work/results/full-s31/fs30/8.json.tmp
