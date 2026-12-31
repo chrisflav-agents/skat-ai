@@ -5,7 +5,7 @@ import SkatAi
 
 Serves the leaderboard protocol (`bidding` and `play`, all game types) on stdin and stdout.
 
-    skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--verbose]
+    skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--bid-margin N] [--calibrate-skat 0|1] [--skat-view 0|1] [--skats N] [--skat-net 0|1] [--anytime 0|1] [--stop MS] [--solvers N] [--verbose]
 
 The weights are read from `DIR/auction.bin`, `DIR/value.bin` and `DIR/joint.bin`
 (default `weights`, relative to the working directory).
@@ -14,12 +14,15 @@ The weights are read from `DIR/auction.bin`, `DIR/value.bin` and `DIR/joint.bin`
 open SkatAi
 
 def usage : String :=
-  "usage: skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--verbose]"
+  "usage: skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--bid-margin N] [--calibrate-skat 0|1] [--skat-view 0|1] [--skats N] [--skat-net 0|1] [--anytime 0|1] [--stop MS] [--solvers N] [--verbose]"
 
 def parseArgs : List String → Settings × System.FilePath → Except String (Settings × System.FilePath)
   | [], acc => .ok acc
   | "--verbose" :: rest, (s, d) => parseArgs rest ({ s with verbose := true }, d)
   | "--weights" :: dir :: rest, (s, _) => parseArgs rest (s, dir)
+  | "--bid-margin" :: value :: rest, (s, d) => do
+    let some n := value.toInt? | throw "--bid-margin expects an integer"
+    parseArgs rest ({ s with bidMargin := Float.ofInt n }, d)
   | flag :: value :: rest, (s, d) => do
     let some n := value.toNat? | throw s!"{flag} expects a number"
     let s ← match flag with
@@ -28,6 +31,13 @@ def parseArgs : List String → Settings × System.FilePath → Except String (S
       | "--tasks" => pure { s with tasks := max 1 n }
       | "--budget" => pure { s with budgetMs := n }
       | "--deadline" => pure { s with deadlineMs := n }
+      | "--calibrate-skat" => pure { s with calibrateSkat := n != 0 }
+      | "--skat-view" => pure { s with skatView := n != 0 }
+      | "--skats" => pure { s with skats := max 1 n }
+      | "--skat-net" => pure { s with skatNet := n != 0 }
+      | "--anytime" => pure { s with anytime := n != 0 }
+      | "--stop" => pure { s with stopMs := n }
+      | "--solvers" => pure { s with solvers := max 1 n }
       | _ => throw s!"unknown option {flag}"
     parseArgs rest (s, d)
   | [flag], _ => .error s!"unknown or incomplete option {flag}"

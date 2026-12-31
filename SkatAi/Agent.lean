@@ -1,18 +1,25 @@
 import Skat
+import SkatAi.Bidding
 
 /-!
 # The skat-ai agent
 
-The engine player of `Skat.AI.engineAgent` in its strongest configuration:
+The engine's players with the learned networks, by default:
 
-* Bidding, hand game and declaration from the learned value network
-  (`Skat.AI.valueOptions`): the expected score of every contract at every bid.
-* Skat: every promising game kind with its best discards played out in deals
-  sampled by the open-hand solver, the deals weighted by the learned auction
-  model (where the other cards are, given the auction).
+* Bidding and hand game from the value network without its calibration layer, its
+  open-hand win rates calibrated per game kind, a pickup valued over sampled skats
+  (`SkatAi.Bidding`, `skatView`).
+* Skat: game and discard by the same calibrated value network, the kept ten cards
+  predicted as a hand game (`SkatAi.skatOptions`, `skatNet`); otherwise every
+  promising game kind with its best discards played out by the open-hand solver
+  in deals weighted by the learned auction model.
 * Card play: PIMC whose worlds are drawn from the learned joint model of the
-  hidden cards (`Skat.AI.jointWorlds`), in batches until the number of worlds or
-  the time budget of the decision is reached (`timedChoose`).
+  hidden cards (`Skat.AI.jointWorlds`), solved one at a time until all are solved,
+  no further one fits into the time budget, or the decision stops with the worlds
+  solved so far (`timedChoose`, `anytime`).
+
+With `skatView` and `skatNet` off, bidding, hand game and declaration come from
+the engine's `Skat.AI.valueOptions` and the skat from the solved deals.
 
 Without the three weights files the agent plays the engine's configuration
 without networks: sampled bidding evaluation and PIMC with the hand-written
@@ -58,8 +65,44 @@ structure Settings where
   budgetMs : Nat := 4000
   /-- Milliseconds a decision may take before the rule of thumb answers instead. -/
   deadlineMs : Nat := 7000
+  /--
+  Solve the worlds of a card decision one at a time, keeping every result, and stop at
+  `stopMs` with the worlds solved by then (`solveTimed`), instead of in batches whose first
+  one is always solved (`solveBatches`).
+  -/
+  anytime : Bool := true
+  /-- Milliseconds of a card decision after which it uses the worlds solved so far (`anytime`). -/
+  stopMs : Nat := 6500
+  /-- Tasks solving the worlds of a card decision (`anytime`); the harness gives one CPU. -/
+  solvers : Nat := 1
   /-- Print every decision's evaluation and timing on stderr. -/
   verbose : Bool := false
+  /-- Minimum expected score of the best option for bidding on (`BidConfig.threshold`). -/
+  bidMargin : Float := 0.0
+  /--
+  Calibrate the win rates of the solved deals of the skat evaluation (open-hand play) to
+  real ones (`calibration`).
+  -/
+  calibrateSkat : Bool := false
+  /--
+  Bidding and the hand game from the value network with calibrated win rates and sampled
+  skats (`SkatAi.Bidding`), instead of the engine's `valueOptions`.
+  -/
+  skatView : Bool := true
+  /-- Skats sampled per evaluation of a pickup (`skatView`). -/
+  skats : Nat := 24
+  /-- Game kinds and discards per sampled skat (`skatView`). -/
+  skatKinds : Nat := 3
+  skatDiscards : Nat := 2
+  /--
+  Choose game and discard after picking up by the calibrated value network (the kept ten
+  cards as a hand game, `SkatAi.skatOptions`) instead of solving sampled deals (`skatView`).
+  -/
+  skatNet : Bool := true
+  /-- Discards per game kind with `skatNet`. -/
+  netDiscards : Nat := 4
+  /-- Open-hand to real win probability, per game kind (`skatView`, `calibrateSkat`). -/
+  calibration : Calibration := defaultCalibration
 deriving Repr
 
 /-- The networks, or why they could not be loaded. -/
@@ -84,10 +127,10 @@ def engineConfig (s : Settings) (nets : Option Networks) : EngineConfig :=
   | some n =>
     { pimc := { worlds := s.worlds, joint := some n.joint, tasks := s.tasks }
       bid := { samples := s.samples, value := some n.value, auction := some n.auction
-               tasks := s.tasks } }
+               tasks := s.tasks, threshold := s.bidMargin } }
   | none =>
     { pimc := { worlds := s.worlds, inference := true, tasks := s.tasks }
-      bid := { samples := s.handSamples, tasks := s.tasks } }
+      bid := { samples := s.handSamples, tasks := s.tasks, threshold := s.bidMargin } }
 
 /--
 Solve `items` in batches of `batch`, each batch split over `tasks` parallel tasks (`solve`
@@ -116,9 +159,43 @@ def solveBatches {α β : Type} (items : Array α) (batch tasks budgetMs : Nat)
   return out
 
 /--
-PIMC (`Skat.AI.pimcChoose`) with the worlds solved in batches of `s.batch` within the time
-budget `s.budgetMs` (`solveBatches`). All `cfg.worlds` worlds are drawn first, so the answer
-only depends on `g` while the budget is not reached.
+Solve `items` with `workers` tasks, each taking the next unsolved item and carrying its own
+state (`init`, e.g. a solver table), until all are solved, or until no worker starts another
+item after `budgetMs` milliseconds since `start` (nor one that its last solve says would
+end after it), or `stopMs` milliseconds have passed. The results solved by then, in the order of `items` (the
+solves still running finish in the background).
+-/
+def solveTimed {α β σ : Type} (items : Array α) (workers start budgetMs stopMs : Nat)
+    (init : σ) (solve : σ → α → β × σ) : IO (Array β) := do
+  let next ← IO.mkRef 0
+  let stop ← IO.mkRef false
+  let results ← IO.mkRef (Array.replicate items.size (none : Option β))
+  let worker : IO Unit := do
+    let mut state := init
+    let mut last := 0
+    repeat
+      if ← stop.get then break
+      let t0 ← IO.monoMsNow
+      if t0 - start + last > budgetMs then break
+      let i ← next.modifyGet fun i => (i, i + 1)
+      if h : i < items.size then
+        let (r, state') := solve state items[i]
+        state := state'
+        results.modify (·.set! i (some r))
+        last := (← IO.monoMsNow) - t0
+      else break
+  let ts ← (List.range (max 1 workers)).mapM fun _ => IO.asTask worker (prio := .dedicated)
+  while !(← ts.allM fun t => (IO.hasFinished t : IO Bool)) do
+    if (← IO.monoMsNow) - start ≥ stopMs then break
+    IO.sleep 2
+  stop.set true
+  return (← results.get).filterMap id
+
+/--
+PIMC (`Skat.AI.pimcChoose`) with the worlds solved within the time budget `s.budgetMs` of
+the decision: one at a time until `s.stopMs` (`solveTimed`, with `s.anytime`), or in batches
+of `s.batch` (`solveBatches`). All `cfg.worlds` worlds are drawn first, so the answer only
+depends on `g` while the budget is not reached.
 -/
 def timedChoose (s : Settings) (cfg : PimcConfig) (v : PlayView) (g : Rng) : IO Card := do
   let legal := v.legalMoves
@@ -128,7 +205,11 @@ def timedChoose (s : Settings) (cfg : PimcConfig) (v : PlayView) (g : Rng) : IO 
   if moves.size == 1 then return moves[0]!
   let start ← IO.monoMsNow
   let (worlds, _) := drawWorlds cfg v g
-  let rows ← solveBatches worlds s.batch cfg.tasks s.budgetMs (evalWorlds v moves)
+  let rows ← if s.anytime then
+      let cards := (v.hand.size * 3) + v.trick.cards.size
+      solveTimed worlds s.solvers start s.budgetMs s.stopMs (Solver.emptyTable cards)
+        fun tt w => evalWorld v moves w tt
+    else solveBatches worlds s.batch cfg.tasks s.budgetMs (evalWorlds v moves)
   if rows.isEmpty then return legal.min
   let sign : Float := if v.seat == v.declarer then 1.0 else -1.0
   let avg := (Array.range moves.size).map fun i => sign * rows.foldl (· + ·[i]!) 0.0
@@ -138,6 +219,14 @@ def timedChoose (s : Settings) (cfg : PimcConfig) (v : PlayView) (g : Rng) : IO 
   if s.verbose then
     IO.eprintln s!"[skat-ai] play: {rows.size} of {worlds.size} worlds in {(← IO.monoMsNow) - start} ms"
   return moves[best]!
+
+/-- Reweight the trials of an option so that its win rate is the calibrated one. -/
+def calibrateOption (cal : Calibration) (o : OptionEval) : OptionEval :=
+  let p := min (1.0 - 1.0e-6) (max 1.0e-6 o.winRate)
+  let q := cal.apply o.contract.kind o.contract.hand p
+  { o with trials := o.trials.map fun t =>
+      let won := t.outcome == .won || t.outcome == .wonSchneider
+      { t with weight := t.weight * (if won then q / p else (1.0 - q) / (1.0 - p)) } }
 
 /--
 The options after picking up the skat (`Skat.AI.evaluateSkat`): the promising game kinds
@@ -163,7 +252,8 @@ def timedSkat (s : Settings) (cfg : BidConfig) (v : AuctionView) (twelve : CardS
     IO.eprintln s!"[skat-ai] skat: {rows.size} of {deals.size} deals in {(← IO.monoMsNow) - start} ms"
   return (Array.range combos.size).map fun i =>
     let (kind, d) := combos[i]!
-    { contract := { kind }, discard := d, trials := rows.map (·[i]!) }
+    let o : OptionEval := { contract := { kind }, discard := d, trials := rows.map (·[i]!) }
+    if s.calibrateSkat then calibrateOption s.calibration o else o
 
 /--
 The options of a hand in the auction without the value network (`Skat.AI.evaluateHand`): the
@@ -241,7 +331,16 @@ def agent (s : Settings) (nets : Option Networks) (seed : Nat) : IO Agent := do
         st.modify ({ · with hand := some t })
         pure t
     IO.ofExcept (← IO.wait t)
+  -- the bidding of `SkatAi.Bidding`: calibrated hand games and the pickup over sampled skats
+  let skatView := if s.skatView then nets.map fun n => (rawNet n.value, n.auction) else none
+  let viewed (raw : Network) (auction : Network) (v : AuctionView) (over : Bool) :
+      Array OptionEval × Pickup :=
+    (handOptions raw s.calibration v over,
+     pickupOf raw (some auction) s.calibration v s.skats s.skatKinds s.skatDiscards 0.5)
   let willBid (v : AuctionView) (value : Nat) : IO Bool := do
+    if let some (raw, auction) := skatView then
+      let (hands, pickup) := viewed raw auction v false
+      return value ≤ maxBidWith hands pickup s.bidMargin
     return value ≤ maxBid cfg.bid (← options v false)
   return {
     name := "skat-ai"
@@ -251,6 +350,14 @@ def agent (s : Settings) (nets : Option Networks) (seed : Nat) : IO Agent := do
     hold := fun v value => guard "hold" (willBid v value) (rough.hold v value)
     playHand := fun v bid => do
       let main := do
+        if let some (raw, auction) := skatView then
+          let (hands, pickup) := viewed raw auction v true
+          if s.verbose then
+            IO.eprintln s!"[skat-ai] hand game at {bid}: pickup {pickup.ev bid}, {(hands.map fun o =>
+              s!"{repr o.contract.kind} {if o.contract.schneiderAnnounced || o.contract.ouvert then "+" else ""}{(o.ev bid).round}").toList}"
+          return match bestHand hands bid with
+            | some (o, e) => if e > pickup.ev bid then (true, some o.contract) else (false, none)
+            | none => (false, none)
         match bestOption (← options v true) bid with
         | some o => return if o.contract.hand then (true, some o.contract) else (false, none)
         | none => return (false, none)
@@ -261,7 +368,10 @@ def agent (s : Settings) (nets : Option Networks) (seed : Nat) : IO Agent := do
     discard := fun v twelve bid => do
       let g ← fresh
       let main := do
-        let opts ← timedSkat s { cfg.bid with samples := s.samples } v twelve g
+        let opts ← match skatView, s.skatNet with
+          | some (raw, _), true =>
+            pure (skatOptions raw s.calibration { v with hand := twelve } ∅ 6 s.netDiscards)
+          | _, _ => timedSkat s { cfg.bid with samples := s.samples } v twelve g
         match bestOption opts bid with
         | some o => return (o.discard, some o.contract)
         | none => return (← rough.discard v twelve bid, none)
