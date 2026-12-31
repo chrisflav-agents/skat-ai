@@ -73,8 +73,12 @@ Options (numbers; `0`/`1` for switches):
 | `--skats N` | 24 | skats sampled to value a pickup |
 | `--anytime 0\|1` | 1 | card play solves its worlds one at a time and stops at `--stop`; `0`: batches of 8 |
 | `--solvers N` | 1 | tasks solving the worlds with `--anytime` |
-| `--bid-margin N` | −40 | minimum expected score for bidding on |
+| `--bid-margin N` | −40 | minimum expected score for bidding on; applies with the value network, the solver-only fallback without weights bids at 0 |
 | `--shift-suit N`, `--shift-grand N`, `--shift-null N` | 0 | shift the calibrated win rate of a game kind by N/100 in the logit (positive: bid and declare it more readily) |
+| `--shift-grand-hand N` | 0 | the same for hand grands only |
+| `--skat-kinds N`, `--skat-discards N` | 3, 2 | game kinds and discards per kind valued for every sampled skat in the auction |
+| `--null-gate P`, `--null-hand-gate P`, `--null-ouvert-gate P` | 0 | minimum calibrated win rate in percent of a null game after picking up, of a hand null, of a null ouvert (in the auction and at the declaration) |
+| `--discard-bonus N` | 0 | expected score added per card point of the discard in suit and grand, in tenths, when choosing the game and discard (by the value network or, with `--skat-net 0`, by solved sampled deals) |
 | `--calibrate-skat 0\|1` | 0 | calibrate the solved deals of the skat (only with `--skat-net 0`) |
 | `--verbose` | | every decision's evaluation and time on stderr, and every declared game's predicted win rate |
 
@@ -113,7 +117,11 @@ python3 ../skat-ai/scripts/paired.py A-name B-name "house agent" shards/*.json  
 every game), `scripts/compare.py` compares two submissions' bidding game by game and
 `scripts/roles.py` the play league's points by role. `scripts/shards.sh` plays the shards of a
 tournament a few at a time, each on a core of its own, and `scripts/calibration.py` fits the
-bidding calibration to the games skat-ai declared in shards played with `--verbose`.
+bidding calibration to the games skat-ai declared in shards played with `--verbose`. `scripts/summary.py` prints the paired differences and the declared games of a set of
+shards as Markdown tables (the `summary.md` files in `results/`), and
+`lake build skat-ai-explain` builds a tool that prints skat-ai's bidding evaluation of seats of
+tournament deals (`.lake/build/bin/skat-ai-explain SEED LEAGUE DEAL:SEAT ... [-- OPTIONS]`): the
+hand games, the pickup per game kind and the highest bid, to see why it bid or passed.
 
 ## Measurements
 
@@ -147,6 +155,22 @@ the margin 0) the margins −20, −40 and −60 were even: −0.02 [−3.27, +3
 [−3.64, +5.63], −1.80 [−8.19, +4.59]. The longest answer with the defaults was 6.50 s in card
 play and 0.11 s in the auction; no deadline was missed and every card decision had solved
 worlds.
+
+Seed 21, the bidding league (auction, skat and declaration by skat-ai, card play by the
+house agent), options that are not on by default, each paired against the defaults on 100 deals
+(`results/bidding-s21/summary.md`); none is significantly better, so none is a default:
+
+| option | Δ | declared games |
+|---|---|---|
+| `--discard-bonus 10` | +0.72 [−0.78, +2.21] | 9 of the 42 nulls after picking up become suit games |
+| `--discard-bonus 5` | +0.69 [−0.73, +2.10] | 3 nulls become suit games |
+| `--skat-kinds 6 --skat-discards 4` | +1.26 [−2.90, +5.42] | 385 games instead of 325 (82% won instead of 85%); auction answers up to 0.25 s |
+| `--shift-grand 50 --shift-grand-hand -50` (grands after picking up) | −0.82 [−4.74, +3.09] | 101 grands after picking up instead of 43, fewer suit games |
+| `--null-gate 70` | −2.76 [−5.68, +0.16] | 13 nulls after picking up instead of 42 (92% won), the others become suit games won 80% |
+| `--null-gate 70 --null-hand-gate 70 --null-ouvert-gate 80` | −3.11 [−6.12, −0.10] | as above, and 3 hand nulls instead of 8 |
+
+The nulls after picking up that the gates remove are won only about 52% of the time (15 of the 29 that the gate removes; all 42 nulls after picking up are won 64%), but the suit games
+played instead score less.
 
 Seed 11, before the bid margin of −40 (the calibrated bidding, the skat by the value network
 and the anytime card play against the first release):

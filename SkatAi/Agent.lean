@@ -80,7 +80,8 @@ structure Settings where
   /--
   Minimum expected score of the best option for bidding on (`BidConfig.threshold`). Below
   zero: bid on with a slightly losing best option (the auction's value forgoes the games the
-  opponents would win): -40 scored best in the full league against the house agent.
+  opponents would win): -40 scored best in the full league against the house agent. Only
+  with the networks; without them the threshold stays 0.
   -/
   bidMargin : Float := -40.0
   /--
@@ -105,6 +106,14 @@ structure Settings where
   skatNet : Bool := true
   /-- Discards per game kind with `skatNet`. -/
   netDiscards : Nat := 4
+  /--
+  Expected score added per card point of the discard in suit and grand when choosing it with
+  `skatNet`, in tenths. The network predicts the kept ten cards as a hand game, so it takes the
+  discarded cards for unknown ones that the opponents may hold.
+  -/
+  discardBonus : Float := 0.0
+  /-- Minimum calibrated win rates of null games per kind (`skatView`). -/
+  nullGates : NullGates := {}
   /-- Open-hand to real win probability, per game kind (`skatView`, `calibrateSkat`). -/
   calibration : Calibration := defaultCalibration
 deriving Repr
@@ -134,7 +143,9 @@ def engineConfig (s : Settings) (nets : Option Networks) : EngineConfig :=
                tasks := s.tasks, threshold := s.bidMargin } }
   | none =>
     { pimc := { worlds := s.worlds, inference := true, tasks := s.tasks }
-      bid := { samples := s.handSamples, tasks := s.tasks, threshold := s.bidMargin } }
+      -- the margin of `bidMargin` was measured with the networks only: the solver-based
+      -- evaluation keeps the engine's threshold of 0
+      bid := { samples := s.handSamples, tasks := s.tasks } }
 
 /--
 Solve `items` in batches of `batch`, each batch split over `tasks` parallel tasks (`solve`
@@ -373,8 +384,8 @@ def agent (s : Settings) (nets : Option Networks) (seed : Nat) : IO Agent := do
   let skatView := if s.skatView then nets.map fun n => (rawNet n.value, n.auction) else none
   let viewed (raw : Network) (auction : Network) (v : AuctionView) (over : Bool) :
       Array OptionEval × Pickup :=
-    (handOptions raw s.calibration v over,
-     pickupOf raw (some auction) s.calibration v s.skats s.skatKinds s.skatDiscards 0.5)
+    (handOptions raw s.calibration v over s.nullGates,
+     pickupOf raw (some auction) s.calibration v s.skats s.skatKinds s.skatDiscards 0.5 s.nullGates)
   let willBid (v : AuctionView) (value : Nat) : IO Bool := do
     if let some (raw, auction) := skatView then
       let (hands, pickup) := viewed raw auction v false
@@ -408,9 +419,16 @@ def agent (s : Settings) (nets : Option Networks) (seed : Nat) : IO Agent := do
       let main := do
         let opts ← match skatView, s.skatNet with
           | some (raw, _), true =>
-            pure (skatOptions raw s.calibration { v with hand := twelve } ∅ 6 s.netDiscards)
+            pure (skatOptions raw s.calibration { v with hand := twelve } ∅ 6 s.netDiscards s.nullGates)
           | _, _ => timedSkat s { cfg.bid with samples := s.samples } v twelve g
-        match bestOption opts bid with
+        let bonus (o : OptionEval) : Float :=
+          if o.contract.kind == .null then 0.0 else s.discardBonus * o.discard.points.toFloat
+        -- like `bestOption`, only the options that are admissible (`bestOption` of one option)
+        let best := (opts.filter fun o => (bestOption #[o] bid).isSome).foldl (init := (none : Option OptionEval)) fun b o =>
+          match b with
+          | some x => if o.ev bid + bonus o > x.ev bid + bonus x then some o else b
+          | none => some o
+        match if s.discardBonus == 0.0 then bestOption opts bid else best with
         | some o => return (o.discard, some (o.contract, o.winRate))
         | none => return (← rough.discard v twelve bid, none)
       let (d, c) ← guard "discard" main (return (← rough.discard v twelve bid, none))
