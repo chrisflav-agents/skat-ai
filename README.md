@@ -72,7 +72,7 @@ Options (numbers; `0`/`1` for switches):
 | `--skats N` | 24 | skats sampled to value a pickup |
 | `--anytime 0\|1` | 1 | card play solves its worlds one at a time and stops at `--stop`; `0`: batches of 8 |
 | `--solvers N` | 1 | tasks solving the worlds with `--anytime` |
-| `--bid-margin N` | 0 | minimum expected score for bidding on |
+| `--bid-margin N` | −40 | minimum expected score for bidding on |
 | `--calibrate-skat 0\|1` | 0 | calibrate the solved deals of the skat (only with `--skat-net 0`) |
 | `--verbose` | | every decision's evaluation and time on stderr |
 

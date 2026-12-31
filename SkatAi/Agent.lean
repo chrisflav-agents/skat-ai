@@ -77,8 +77,12 @@ structure Settings where
   solvers : Nat := 1
   /-- Print every decision's evaluation and timing on stderr. -/
   verbose : Bool := false
-  /-- Minimum expected score of the best option for bidding on (`BidConfig.threshold`). -/
-  bidMargin : Float := 0.0
+  /--
+  Minimum expected score of the best option for bidding on (`BidConfig.threshold`). Below
+  zero: bid on with a slightly losing best option (the auction's value forgoes the games the
+  opponents would win): -40 scored best in the full league against the house agent.
+  -/
+  bidMargin : Float := -40.0
   /--
   Calibrate the win rates of the solved deals of the skat evaluation (open-hand play) to
   real ones (`calibration`).
