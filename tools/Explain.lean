@@ -23,8 +23,8 @@ def explain (s : Settings) (raw auction : Network) (seed : Nat) (league : String
   let deal := League.Tournament.dealOf seed league "deals" i
   let hand := deal.hands[seat]
   let v : AuctionView := { seat, hand, history := #v[0, 0, 0] }
-  let hands := handOptions raw s.calibration v false
-  let pickup := pickupOf raw (some auction) s.calibration v s.skats s.skatKinds s.skatDiscards 0.5
+  let hands := handOptions raw s.calibration v false s.nullGates
+  let pickup := pickupOf raw (some auction) s.calibration v s.skats s.skatKinds s.skatDiscards 0.5 s.nullGates
   let top := maxBidWith hands pickup s.bidMargin
   IO.println s!"deal {i} seat {seat}: {hand} | skat {deal.skat} | max bid {top}"
   for b in [18, 24, 48] do
@@ -37,7 +37,7 @@ def explain (s : Settings) (raw auction : Network) (seed : Nat) (league : String
       s!"{kindName k} {if ok.isEmpty then "-" else toString ((ok.foldl (· + ·) 0.0) / ok.size.toFloat).round} ×{ok.size}"
     IO.println s!"  at {b}: pickup {(pickup.ev b).round} [{", ".intercalate kinds.toList}]"
     IO.println s!"         hand {", ".intercalate hs.toList}"
-  let real := skatOptions raw s.calibration v deal.skat 6 s.netDiscards
+  let real := skatOptions raw s.calibration v deal.skat 6 s.netDiscards s.nullGates
   let best := real.foldl (init := (none : Option OptionEval)) fun b o =>
     match b with | some x => if o.ev 18 > x.ev 18 then some o else b | none => some o
   if let some o := best then
