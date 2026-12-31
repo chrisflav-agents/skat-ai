@@ -16,6 +16,16 @@ jobs=${JOBS:-2}
 league=${SKAT_LEAGUE:-skat-league}
 mkdir -p "$out"
 start=$(date +%s)
+# when killed: stop the running shards and remove their locks and cores, so that the next call
+# plays them again
+cleanup() {
+  trap - INT TERM HUP
+  for p in $(jobs -p); do pkill -TERM -P "$p" 2>/dev/null || true; kill "$p" 2>/dev/null || true; done
+  wait 2>/dev/null || true
+  rm -f "$out"/*.lock "$out"/core* "$out"/*.json.tmp
+  exit 130
+}
+trap cleanup INT TERM HUP
 k=0
 running=0
 while [ $k -lt "$n" ]; do
