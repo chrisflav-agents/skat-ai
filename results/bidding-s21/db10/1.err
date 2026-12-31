@@ -1,0 +1,5 @@
+== db10 (/tmp/subs/db10)
+== shard 1 of 20: 4 of 100 jobs
+  bidding league: 4 jobs
+  bidding: 4/4 deals
+== wrote shard 1 of 20 to results/bidding-s21/db10/1.json.tmp
