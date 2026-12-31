@@ -7,7 +7,7 @@ namespace SkatAi
 open Skat
 
 def usage : String :=
-  "usage: skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--bid-margin N] [--shift-suit|--shift-grand|--shift-null N] [--calibrate-skat 0|1] [--skat-view 0|1] [--skats N] [--skat-net 0|1] [--anytime 0|1] [--stop MS] [--solvers N] [--skat-kinds N] [--skat-discards N] [--null-gate|--null-hand-gate|--null-ouvert-gate PERCENT] [--verbose]"
+  "usage: skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--bid-margin N] [--shift-suit|--shift-grand|--shift-null|--shift-grand-hand N] [--calibrate-skat 0|1] [--skat-view 0|1] [--skats N] [--skat-net 0|1] [--anytime 0|1] [--stop MS] [--solvers N] [--skat-kinds N] [--skat-discards N] [--null-gate|--null-hand-gate|--null-ouvert-gate PERCENT] [--verbose]"
 
 /-- `--shift-suit N` etc.: the calibration of `kind` shifted by `N / 100` in the logit. -/
 def shifted (s : Settings) (kind : GameKind) (value : String) : Except String Settings := do
@@ -24,6 +24,10 @@ def parseArgs : List String → Settings × System.FilePath → Except String (S
   | "--shift-suit" :: value :: rest, (s, d) => do parseArgs rest (← shifted s (.suit .clubs) value, d)
   | "--shift-grand" :: value :: rest, (s, d) => do parseArgs rest (← shifted s .grand value, d)
   | "--shift-null" :: value :: rest, (s, d) => do parseArgs rest (← shifted s .null value, d)
+  | "--shift-grand-hand" :: value :: rest, (s, d) => do
+    let some n := value.toInt? | throw "--shift-grand-hand expects an integer"
+    let (a, b) := s.calibration.grandHand
+    parseArgs rest ({ s with calibration.grandHand := (a + Float.ofInt n / 100.0, b) }, d)
   | flag :: value :: rest, (s, d) => do
     let some n := value.toNat? | throw s!"{flag} expects a number"
     let s ← match flag with
