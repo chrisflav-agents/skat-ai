@@ -11,7 +11,7 @@ def usage : String :=
 
 /-- `--shift-suit N` etc.: the calibration of `kind` shifted by `N / 100` in the logit. -/
 def shifted (s : Settings) (kind : GameKind) (value : String) : Except String Settings := do
-  let some n := value.toInt? | throw "--shift-suit, --shift-grand and --shift-null expect an integer"
+  let some n := value.toInt? | throw "--shift-suit, --shift-grand, --shift-null and --shift-grand-hand expect an integer"
   return { s with calibration := s.calibration.shift kind (Float.ofInt n / 100.0) }
 
 def parseArgs : List String → Settings × System.FilePath → Except String (Settings × System.FilePath)

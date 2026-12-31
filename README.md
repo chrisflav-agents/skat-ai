@@ -73,12 +73,12 @@ Options (numbers; `0`/`1` for switches):
 | `--skats N` | 24 | skats sampled to value a pickup |
 | `--anytime 0\|1` | 1 | card play solves its worlds one at a time and stops at `--stop`; `0`: batches of 8 |
 | `--solvers N` | 1 | tasks solving the worlds with `--anytime` |
-| `--bid-margin N` | −40 | minimum expected score for bidding on |
+| `--bid-margin N` | −40 | minimum expected score for bidding on; applies with the value network, the solver-only fallback without weights bids at 0 |
 | `--shift-suit N`, `--shift-grand N`, `--shift-null N` | 0 | shift the calibrated win rate of a game kind by N/100 in the logit (positive: bid and declare it more readily) |
 | `--shift-grand-hand N` | 0 | the same for hand grands only |
 | `--skat-kinds N`, `--skat-discards N` | 3, 2 | game kinds and discards per kind valued for every sampled skat in the auction |
 | `--null-gate P`, `--null-hand-gate P`, `--null-ouvert-gate P` | 0 | minimum calibrated win rate in percent of a null game after picking up, of a hand null, of a null ouvert (in the auction and at the declaration) |
-| `--discard-bonus N` | 0 | expected score added per card point of the discard in suit and grand, in tenths, when choosing the game and discard by the value network |
+| `--discard-bonus N` | 0 | expected score added per card point of the discard in suit and grand, in tenths, when choosing the game and discard (by the value network or, with `--skat-net 0`, by solved sampled deals) |
 | `--calibrate-skat 0\|1` | 0 | calibrate the solved deals of the skat (only with `--skat-net 0`) |
 | `--verbose` | | every decision's evaluation and time on stderr, and every declared game's predicted win rate |
 
@@ -169,7 +169,7 @@ house agent), options that are not on by default, each paired against the defaul
 | `--null-gate 70` | −2.76 [−5.68, +0.16] | 13 nulls after picking up instead of 42 (92% won), the others become suit games won 80% |
 | `--null-gate 70 --null-hand-gate 70 --null-ouvert-gate 80` | −3.11 [−6.12, −0.10] | as above, and 3 hand nulls instead of 8 |
 
-The nulls after picking up that the gates remove are won only 64% of the time, but the suit games
+The nulls after picking up that the gates remove are won only about 52% of the time (15 of the 29 that the gate removes; all 42 nulls after picking up are won 64%), but the suit games
 played instead score less.
 
 Seed 11, before the bid margin of −40 (the calibrated bidding, the skat by the value network

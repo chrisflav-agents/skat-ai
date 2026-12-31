@@ -423,7 +423,8 @@ def agent (s : Settings) (nets : Option Networks) (seed : Nat) : IO Agent := do
           | _, _ => timedSkat s { cfg.bid with samples := s.samples } v twelve g
         let bonus (o : OptionEval) : Float :=
           if o.contract.kind == .null then 0.0 else s.discardBonus * o.discard.points.toFloat
-        let best := opts.foldl (init := (none : Option OptionEval)) fun b o =>
+        -- like `bestOption`, only the options that are admissible (`bestOption` of one option)
+        let best := (opts.filter fun o => (bestOption #[o] bid).isSome).foldl (init := (none : Option OptionEval)) fun b o =>
           match b with
           | some x => if o.ev bid + bonus o > x.ev bid + bonus x then some o else b
           | none => some o
