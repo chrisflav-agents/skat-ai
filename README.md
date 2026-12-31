@@ -156,6 +156,22 @@ the margin 0) the margins −20, −40 and −60 were even: −0.02 [−3.27, +3
 play and 0.11 s in the auction; no deadline was missed and every card decision had solved
 worlds.
 
+Seed 21, the bidding league (auction, skat and declaration by skat-ai, card play by the
+house agent), options that are not on by default, each paired against the defaults on 100 deals
+(`results/bidding-s21/summary.md`); none is significantly better, so none is a default:
+
+| option | Δ | declared games |
+|---|---|---|
+| `--discard-bonus 10` | +0.72 [−0.78, +2.21] | 9 of the 42 nulls after picking up become suit games |
+| `--discard-bonus 5` | +0.69 [−0.73, +2.10] | 3 nulls become suit games |
+| `--skat-kinds 6 --skat-discards 4` | +1.26 [−2.90, +5.42] | 385 games instead of 325 (82% won instead of 85%); auction answers up to 0.25 s |
+| `--shift-grand 50 --shift-grand-hand -50` (grands after picking up) | −0.82 [−4.74, +3.09] | 101 grands after picking up instead of 43, fewer suit games |
+| `--null-gate 70` | −2.76 [−5.68, +0.16] | 13 nulls after picking up instead of 42 (92% won), the others become suit games won 80% |
+| `--null-gate 70 --null-hand-gate 70 --null-ouvert-gate 80` | −3.11 [−6.12, −0.10] | as above, and 3 hand nulls instead of 8 |
+
+The nulls after picking up that the gates remove are won only 64% of the time, but the suit games
+played instead score less.
+
 Seed 11, before the bid margin of −40 (the calibrated bidding, the skat by the value network
 and the anytime card play against the first release):
 
