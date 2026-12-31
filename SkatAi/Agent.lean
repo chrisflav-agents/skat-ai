@@ -85,6 +85,12 @@ structure Settings where
   -/
   bidMargin : Float := -40.0
   /--
+  The same for a best option that is a grand (`none`: `bidMargin`); a grand's expected score
+  hardly depends on the bid, so this bids on with a promising grand without bidding suit games
+  higher.
+  -/
+  bidMarginGrand : Option Float := none
+  /--
   Calibrate the win rates of the solved deals of the skat evaluation (open-hand play) to
   real ones (`calibration`).
   -/
@@ -117,6 +123,10 @@ structure Settings where
   /-- Open-hand to real win probability, per game kind (`skatView`, `calibrateSkat`). -/
   calibration : Calibration := defaultCalibration
 deriving Repr
+
+/-- The margins of bidding on per game kind (`bidMargin`, `bidMarginGrand`). -/
+def Settings.margins (s : Settings) : Margins :=
+  { other := s.bidMargin, grand := s.bidMarginGrand.getD s.bidMargin }
 
 /-- The networks, or why they could not be loaded. -/
 structure Networks where
@@ -389,7 +399,7 @@ def agent (s : Settings) (nets : Option Networks) (seed : Nat) : IO Agent := do
   let willBid (v : AuctionView) (value : Nat) : IO Bool := do
     if let some (raw, auction) := skatView then
       let (hands, pickup) := viewed raw auction v false
-      return value ≤ maxBidWith hands pickup s.bidMargin
+      return value ≤ maxBidWith hands pickup s.margins
     return value ≤ maxBid cfg.bid (← options v false)
   return {
     name := "skat-ai"

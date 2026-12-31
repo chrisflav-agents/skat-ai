@@ -74,6 +74,7 @@ Options (numbers; `0`/`1` for switches):
 | `--anytime 0\|1` | 1 | card play solves its worlds one at a time and stops at `--stop`; `0`: batches of 8 |
 | `--solvers N` | 1 | tasks solving the worlds with `--anytime` |
 | `--bid-margin N` | −40 | minimum expected score for bidding on; applies with the value network, the solver-only fallback without weights bids at 0 |
+| `--bid-margin-grand N` | `--bid-margin` | the same when the best game (hand or, per sampled skat, after picking up) is a grand |
 | `--shift-suit N`, `--shift-grand N`, `--shift-null N` | 0 | shift the calibrated win rate of a game kind by N/100 in the logit (positive: bid and declare it more readily) |
 | `--shift-grand-hand N` | 0 | the same for hand grands only |
 | `--skat-kinds N`, `--skat-discards N` | 3, 2 | game kinds and discards per kind valued for every sampled skat in the auction |

@@ -25,7 +25,7 @@ def explain (s : Settings) (raw auction : Network) (seed : Nat) (league : String
   let v : AuctionView := { seat, hand, history := #v[0, 0, 0] }
   let hands := handOptions raw s.calibration v false s.nullGates
   let pickup := pickupOf raw (some auction) s.calibration v s.skats s.skatKinds s.skatDiscards 0.5 s.nullGates
-  let top := maxBidWith hands pickup s.bidMargin
+  let top := maxBidWith hands pickup s.margins
   IO.println s!"deal {i} seat {seat}: {hand} | skat {deal.skat} | max bid {top}"
   for b in [18, 24, 48] do
     let hs := hands.map fun o => s!"{kindName o.contract.kind}{if o.contract.schneiderAnnounced || o.contract.ouvert then "+" else ""} {(o.ev b).round} ({(o.winRate * 100).round}%)"

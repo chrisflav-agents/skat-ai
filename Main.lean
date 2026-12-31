@@ -5,7 +5,7 @@ import SkatAi
 
 Serves the leaderboard protocol (`bidding` and `play`, all game types) on stdin and stdout.
 
-    skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--bid-margin N] [--shift-suit|--shift-grand|--shift-null|--shift-grand-hand N] [--calibrate-skat 0|1] [--skat-view 0|1] [--skats N] [--skat-net 0|1] [--anytime 0|1] [--stop MS] [--solvers N] [--discard-bonus N] [--skat-kinds N] [--skat-discards N] [--null-gate|--null-hand-gate|--null-ouvert-gate PERCENT] [--verbose]
+    skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--bid-margin N] [--bid-margin-grand N] [--shift-suit|--shift-grand|--shift-null|--shift-grand-hand N] [--calibrate-skat 0|1] [--skat-view 0|1] [--skats N] [--skat-net 0|1] [--anytime 0|1] [--stop MS] [--solvers N] [--discard-bonus N] [--skat-kinds N] [--skat-discards N] [--null-gate|--null-hand-gate|--null-ouvert-gate PERCENT] [--verbose]
 
 The weights are read from `DIR/auction.bin`, `DIR/value.bin` and `DIR/joint.bin`
 (default `weights`, relative to the working directory).

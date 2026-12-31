@@ -229,10 +229,41 @@ def pickupOf (raw : Network) (auction : Option Network) (cal : Calibration) (v :
 def bestHand (options : Array OptionEval) (bid : Nat) : Option (OptionEval × Float) :=
   (bestOption options bid).map fun o => (o, o.ev bid)
 
-/-- Highest bid at which the hand game or the pickup has an expected score above `margin`. -/
-def maxBidWith (hands : Array OptionEval) (pickup : Pickup) (margin : Float) : Nat :=
+/--
+Minimum expected score of the best option for bidding on: `grand` for grands, `other` for suit
+and null games.
+-/
+structure Margins where
+  other : Float := 0.0
+  grand : Float := 0.0
+deriving Repr
+
+def Margins.of (m : Margins) : GameKind → Float
+  | .grand => m.grand
+  | _ => m.other
+
+/--
+Expected score of picking up at `bid` above the margin: per skat the best option's expected
+score less the margin of its game kind, averaged over skats (`Pickup.ev` less the margin if the
+margins of the kinds are equal).
+-/
+def Pickup.excess (p : Pickup) (bid : Nat) (margins : Margins) : Float :=
+  if p.samples.isEmpty then -1.0e9 else
+  let total := p.samples.foldl (init := 0.0) fun acc opts =>
+    let best := opts.foldl (init := none) fun (b : Option OptionEval) o =>
+      match b with
+      | some b => if o.ev bid > b.ev bid then some o else some b
+      | none => some o
+    acc + ((best.map fun o => o.ev bid - margins.of o.contract.kind).getD (-1.0e9))
+  total / p.samples.size.toFloat
+
+/--
+Highest bid at which the best hand game or the pickup has an expected score above the margin
+of the game kind it would be played as.
+-/
+def maxBidWith (hands : Array OptionEval) (pickup : Pickup) (margins : Margins) : Nat :=
   bidValues.foldl (init := 0) fun acc b =>
-    let h := ((bestHand hands b).map (·.2)).getD (-1.0e9)
-    if max h (pickup.ev b) > margin then b else acc
+    let h := ((bestHand hands b).map fun (o, e) => e - margins.of o.contract.kind).getD (-1.0e9)
+    if max h (pickup.excess b margins) > 0.0 then b else acc
 
 end SkatAi
