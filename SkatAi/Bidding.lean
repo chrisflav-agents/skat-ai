@@ -50,6 +50,17 @@ def Calibration.apply (c : Calibration) (kind : GameKind) (hand : Bool) (p : Flo
   let z := a + b * Float.log (p / (1.0 - p))
   1.0 / (1.0 + Float.exp (-z))
 
+/--
+Shift the logit of the calibrated win rates of a game kind (hand and after picking up) by
+`d`: positive values bid and declare that kind more readily.
+-/
+def Calibration.shift (c : Calibration) (kind : GameKind) (d : Float) : Calibration :=
+  let up (ab : Float × Float) := (ab.1 + d, ab.2)
+  match kind with
+  | .null => { c with null := up c.null }
+  | .grand => { c with grandHand := up c.grandHand, grand := up c.grand }
+  | .suit _ => { c with suitHand := up c.suitHand, suit := up c.suit }
+
 /-- Fitted to games of random hands played out by the house agent (see the README). -/
 def defaultCalibration : Calibration :=
   { suitHand := (0.67, 0.77), suit := (0.16, 0.84), grandHand := (0.92, 0.79)

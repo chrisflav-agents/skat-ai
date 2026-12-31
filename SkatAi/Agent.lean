@@ -162,11 +162,13 @@ def solveBatches {α β : Type} (items : Array α) (batch tasks budgetMs : Nat)
 Solve `items` with `workers` tasks, each taking the next unsolved item and carrying its own
 state (`init`, e.g. a solver table), until all are solved, or until no worker starts another
 item after `budgetMs` milliseconds since `start` (nor one that its last solve says would
-end after it), or `stopMs` milliseconds have passed. The results solved by then, in the order of `items` (the
-solves still running finish in the background).
+end after it), or `stopMs` milliseconds have passed. `solve` gets a test whether the stop
+has come and gives up its item (`none`) when it says so. The results solved by then, in the
+order of `items`; `late` is told how long after the stop the last worker ended.
 -/
 def solveTimed {α β σ : Type} (items : Array α) (workers start budgetMs stopMs : Nat)
-    (init : σ) (solve : σ → α → β × σ) : IO (Array β) := do
+    (init : σ) (solve : IO Bool → σ → α → IO (Option β × σ)) (late : Nat → IO Unit := fun _ => pure ()) :
+    IO (Array β) := do
   let next ← IO.mkRef 0
   let stop ← IO.mkRef false
   let results ← IO.mkRef (Array.replicate items.size (none : Option β))
@@ -179,17 +181,45 @@ def solveTimed {α β σ : Type} (items : Array α) (workers start budgetMs stop
       if t0 - start + last > budgetMs then break
       let i ← next.modifyGet fun i => (i, i + 1)
       if h : i < items.size then
-        let (r, state') := solve state items[i]
+        let (r, state') ← solve stop.get state items[i]
         state := state'
+        let some r := r | break
         results.modify (·.set! i (some r))
         last := (← IO.monoMsNow) - t0
       else break
   let ts ← (List.range (max 1 workers)).mapM fun _ => IO.asTask worker (prio := .dedicated)
-  while !(← ts.allM fun t => (IO.hasFinished t : IO Bool)) do
+  let finished : IO Bool := ts.allM fun t => (IO.hasFinished t : IO Bool)
+  while !(← finished) do
     if (← IO.monoMsNow) - start ≥ stopMs then break
     IO.sleep 2
   stop.set true
+  unless ← finished do
+    let t1 ← IO.monoMsNow
+    let _ ← IO.asTask (prio := .dedicated) do
+      for t in ts do let _ ← IO.wait t
+      late ((← IO.monoMsNow) - t1)
   return (← results.get).filterMap id
+
+/--
+`Skat.AI.evalWorld` one candidate card at a time, asking `stopped` before each: `none` once
+it says so. A solve cannot be interrupted, so a decision's stop ends the solving at most one
+card's solve later, rather than a whole world's (which kept the CPU busy into the next
+decision).
+-/
+def evalWorldUntil (stopped : IO Bool) (v : PlayView) (moves : Array Card) (w : World)
+    (tt : Solver.TT) : IO (Option (Array Float) × Solver.TT) := do
+  let pos := positionOf v w
+  let mats := matadors v.contract.kind (w.hands[v.declarer] ∪ v.playedBy[v.declarer] ∪ w.skat)
+  let mut tt := tt
+  let mut row := #[]
+  for m in moves do
+    if ← stopped then return (none, tt)
+    -- the first card bumps the table's generation, the others reuse its entries (as `evalWorld`)
+    let x := Solver.outcome (pos.play m)
+    let (o, tt') := if row.isEmpty then Solver.runReusing tt x else x.run tt
+    tt := tt'
+    row := row.push (outcomeScore v.contract mats o)
+  return (some row, tt)
 
 /--
 PIMC (`Skat.AI.pimcChoose`) with the worlds solved within the time budget `s.budgetMs` of
@@ -208,9 +238,13 @@ def timedChoose (s : Settings) (cfg : PimcConfig) (v : PlayView) (g : Rng) : IO 
   let rows ← if s.anytime then
       let cards := (v.hand.size * 3) + v.trick.cards.size
       solveTimed worlds s.solvers start s.budgetMs s.stopMs (Solver.emptyTable cards)
-        fun tt w => evalWorld v moves w tt
+        (fun stopped tt w => evalWorldUntil stopped v moves w tt)
+        (late := fun ms => if s.verbose then
+          IO.eprintln s!"[skat-ai] play: the last solve ended {ms} ms after the stop" else pure ())
     else solveBatches worlds s.batch cfg.tasks s.budgetMs (evalWorlds v moves)
-  if rows.isEmpty then return legal.min
+  if rows.isEmpty then
+    IO.eprintln s!"[skat-ai] play: no world solved (of {worlds.size}) in {(← IO.monoMsNow) - start} ms, answering with the lowest legal card"
+    return legal.min
   let sign : Float := if v.seat == v.declarer then 1.0 else -1.0
   let avg := (Array.range moves.size).map fun i => sign * rows.foldl (· + ·[i]!) 0.0
   let mut best := 0

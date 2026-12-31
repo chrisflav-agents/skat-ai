@@ -5,16 +5,21 @@ import SkatAi
 
 Serves the leaderboard protocol (`bidding` and `play`, all game types) on stdin and stdout.
 
-    skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--bid-margin N] [--calibrate-skat 0|1] [--skat-view 0|1] [--skats N] [--skat-net 0|1] [--anytime 0|1] [--stop MS] [--solvers N] [--verbose]
+    skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--bid-margin N] [--shift-suit|--shift-grand|--shift-null N] [--calibrate-skat 0|1] [--skat-view 0|1] [--skats N] [--skat-net 0|1] [--anytime 0|1] [--stop MS] [--solvers N] [--verbose]
 
 The weights are read from `DIR/auction.bin`, `DIR/value.bin` and `DIR/joint.bin`
 (default `weights`, relative to the working directory).
 -/
 
-open SkatAi
+open SkatAi Skat
 
 def usage : String :=
-  "usage: skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--bid-margin N] [--calibrate-skat 0|1] [--skat-view 0|1] [--skats N] [--skat-net 0|1] [--anytime 0|1] [--stop MS] [--solvers N] [--verbose]"
+  "usage: skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--bid-margin N] [--shift-suit|--shift-grand|--shift-null N] [--calibrate-skat 0|1] [--skat-view 0|1] [--skats N] [--skat-net 0|1] [--anytime 0|1] [--stop MS] [--solvers N] [--verbose]"
+
+/-- `--shift-suit N` etc.: the calibration of `kind` shifted by `N / 100` in the logit. -/
+def shifted (s : Settings) (kind : GameKind) (value : String) : Except String Settings := do
+  let some n := value.toInt? | throw "--shift-suit, --shift-grand and --shift-null expect an integer"
+  return { s with calibration := s.calibration.shift kind (Float.ofInt n / 100.0) }
 
 def parseArgs : List String → Settings × System.FilePath → Except String (Settings × System.FilePath)
   | [], acc => .ok acc
@@ -23,6 +28,9 @@ def parseArgs : List String → Settings × System.FilePath → Except String (S
   | "--bid-margin" :: value :: rest, (s, d) => do
     let some n := value.toInt? | throw "--bid-margin expects an integer"
     parseArgs rest ({ s with bidMargin := Float.ofInt n }, d)
+  | "--shift-suit" :: value :: rest, (s, d) => do parseArgs rest (← shifted s (.suit .clubs) value, d)
+  | "--shift-grand" :: value :: rest, (s, d) => do parseArgs rest (← shifted s .grand value, d)
+  | "--shift-null" :: value :: rest, (s, d) => do parseArgs rest (← shifted s .null value, d)
   | flag :: value :: rest, (s, d) => do
     let some n := value.toNat? | throw s!"{flag} expects a number"
     let s ← match flag with
