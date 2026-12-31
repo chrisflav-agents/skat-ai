@@ -339,8 +339,8 @@ def withDeadline {α : Type} (ms : Nat) (what : String) (verbose : Bool) (main :
 private structure DealState where
   /-- The evaluation of the hand in the auction (without the value network), once per deal. -/
   hand : Option (Task (Except IO.Error (Array OptionEval))) := none
-  /-- The contract chosen with the hand game or the discard. -/
-  choice : Option Contract := none
+  /-- The contract chosen with the hand game or the discard, and its predicted win rate. -/
+  choice : Option (Contract × Float) := none
 
 /--
 The agent of a seat at a table with the seed of the table's `start`: the engine player of
@@ -390,10 +390,10 @@ def agent (s : Settings) (nets : Option Networks) (seed : Nat) : IO Agent := do
             IO.eprintln s!"[skat-ai] hand game at {bid}: pickup {pickup.ev bid}, {(hands.map fun o =>
               s!"{repr o.contract.kind} {if o.contract.schneiderAnnounced || o.contract.ouvert then "+" else ""}{(o.ev bid).round}").toList}"
           return match bestHand hands bid with
-            | some (o, e) => if e > pickup.ev bid then (true, some o.contract) else (false, none)
+            | some (o, e) => if e > pickup.ev bid then (true, some (o.contract, o.winRate)) else (false, none)
             | none => (false, none)
         match bestOption (← options v true) bid with
-        | some o => return if o.contract.hand then (true, some o.contract) else (false, none)
+        | some o => return if o.contract.hand then (true, some (o.contract, o.winRate)) else (false, none)
         | none => return (false, none)
       -- only an answer in time sets the contract (a late one finishes in the background)
       let (hand, c) ← guard "hand game" main (return (← rough.playHand v bid, none))
@@ -407,14 +407,20 @@ def agent (s : Settings) (nets : Option Networks) (seed : Nat) : IO Agent := do
             pure (skatOptions raw s.calibration { v with hand := twelve } ∅ 6 s.netDiscards)
           | _, _ => timedSkat s { cfg.bid with samples := s.samples } v twelve g
         match bestOption opts bid with
-        | some o => return (o.discard, some o.contract)
+        | some o => return (o.discard, some (o.contract, o.winRate))
         | none => return (← rough.discard v twelve bid, none)
       let (d, c) ← guard "discard" main (return (← rough.discard v twelve bid, none))
       st.modify ({ · with choice := c })
       return d
     declare := fun v bid handGame => do
       match (← st.get).choice with
-      | some c => return { c with hand := handGame }
+      | some (c, q) =>
+        -- the data for fitting the calibration to skat-ai's own play (`scripts/calibration.py`)
+        if s.verbose then
+          let kind := match c.kind with | .null => "null" | .grand => "grand" | .suit _ => "suit"
+          let p := s.calibration.invert c.kind c.hand q
+          IO.eprintln s!"[skat-ai] declare {kind} hand {c.hand} announced {c.schneiderAnnounced || c.ouvert} bid {bid}: win rate {q}, open-hand {p}"
+        return { c with hand := handGame }
       | none => return { kind := heuristicKind v.hand bid handGame, hand := handGame }
     play := fun v => do
       let g ← fresh
