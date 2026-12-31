@@ -75,6 +75,10 @@ Options (numbers; `0`/`1` for switches):
 | `--solvers N` | 1 | tasks solving the worlds with `--anytime` |
 | `--bid-margin N` | −40 | minimum expected score for bidding on |
 | `--shift-suit N`, `--shift-grand N`, `--shift-null N` | 0 | shift the calibrated win rate of a game kind by N/100 in the logit (positive: bid and declare it more readily) |
+| `--shift-grand-hand N` | 0 | the same for hand grands only |
+| `--skat-kinds N`, `--skat-discards N` | 3, 2 | game kinds and discards per kind valued for every sampled skat in the auction |
+| `--null-gate P`, `--null-hand-gate P`, `--null-ouvert-gate P` | 0 | minimum calibrated win rate in percent of a null game after picking up, of a hand null, of a null ouvert (in the auction and at the declaration) |
+| `--discard-bonus N` | 0 | expected score added per card point of the discard in suit and grand, in tenths, when choosing the game and discard by the value network |
 | `--calibrate-skat 0\|1` | 0 | calibrate the solved deals of the skat (only with `--skat-net 0`) |
 | `--verbose` | | every decision's evaluation and time on stderr, and every declared game's predicted win rate |
 
@@ -113,7 +117,11 @@ python3 ../skat-ai/scripts/paired.py A-name B-name "house agent" shards/*.json  
 every game), `scripts/compare.py` compares two submissions' bidding game by game and
 `scripts/roles.py` the play league's points by role. `scripts/shards.sh` plays the shards of a
 tournament a few at a time, each on a core of its own, and `scripts/calibration.py` fits the
-bidding calibration to the games skat-ai declared in shards played with `--verbose`.
+bidding calibration to the games skat-ai declared in shards played with `--verbose`. `scripts/summary.py` prints the paired differences and the declared games of a set of
+shards as Markdown tables (the `summary.md` files in `results/`), and
+`lake build skat-ai-explain` builds a tool that prints skat-ai's bidding evaluation of seats of
+tournament deals (`.lake/build/bin/skat-ai-explain SEED LEAGUE DEAL:SEAT ... [-- OPTIONS]`): the
+hand games, the pickup per game kind and the highest bid, to see why it bid or passed.
 
 ## Measurements
 
