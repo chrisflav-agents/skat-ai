@@ -1,0 +1,5 @@
+== def (/tmp/subs/def)
+== shard 15 of 40: 5 of 200 jobs
+  bidding league: 5 jobs
+  bidding: 5/5 deals
+== wrote shard 15 of 40 to results/bidding-s41/def/15.json.tmp
