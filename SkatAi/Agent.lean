@@ -4,16 +4,22 @@ import SkatAi.Bidding
 /-!
 # The skat-ai agent
 
-The engine player of `Skat.AI.engineAgent` in its strongest configuration:
+The engine's players with the learned networks, by default:
 
-* Bidding, hand game and declaration from the learned value network
-  (`Skat.AI.valueOptions`): the expected score of every contract at every bid.
-* Skat: every promising game kind with its best discards played out in deals
-  sampled by the open-hand solver, the deals weighted by the learned auction
-  model (where the other cards are, given the auction).
+* Bidding and hand game from the value network without its calibration layer, its
+  open-hand win rates calibrated per game kind, a pickup valued over sampled skats
+  (`SkatAi.Bidding`, `skatView`).
+* Skat: game and discard by the same calibrated value network, the kept ten cards
+  predicted as a hand game (`SkatAi.skatOptions`, `skatNet`); otherwise every
+  promising game kind with its best discards played out by the open-hand solver
+  in deals weighted by the learned auction model.
 * Card play: PIMC whose worlds are drawn from the learned joint model of the
-  hidden cards (`Skat.AI.jointWorlds`), in batches until the number of worlds or
-  the time budget of the decision is reached (`timedChoose`).
+  hidden cards (`Skat.AI.jointWorlds`), solved one at a time until all are solved,
+  no further one fits into the time budget, or the decision stops with the worlds
+  solved so far (`timedChoose`, `anytime`).
+
+With `skatView` and `skatNet` off, bidding, hand game and declaration come from
+the engine's `Skat.AI.valueOptions` and the skat from the solved deals.
 
 Without the three weights files the agent plays the engine's configuration
 without networks: sampled bidding evaluation and PIMC with the hand-written
