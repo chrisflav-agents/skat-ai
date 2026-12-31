@@ -97,6 +97,48 @@ run it in the leaderboard's container (1 CPU, 2 GiB, no network). The submission
 under `tests/` exist because the harness fetches the declared assets before every run: the
 root manifest only works once the weights are published.
 
+To compare configurations, give each a submission directory of its own (a manifest with its
+own `name`, `build = "true"` and a `run` with the options) and play a tournament in shards,
+each with `--shard K/N --json K.json`:
+
+```sh
+.lake/build/bin/skat-league tournament --path A --path B --leagues full --deals 100 --chunk 1 \
+  --seed 11 --shard 0/48 --json shards/0.json --no-build --quiet
+python3 ../skat-ai/scripts/paired.py A-name B-name "house agent" shards/*.json   # paired via the house agent
+```
+
+`scripts/records.py` breaks results down by declarer and game kind (from shards that keep
+every game), `scripts/compare.py` compares two submissions' bidding game by game and
+`scripts/roles.py` the play league's points by role.
+
+## Measurements
+
+Local tournaments of the full league (auction, skat and card play), one CPU per process
+(`taskset`), the weights of `weights-v1`. Δ is in Seeger-Fabian points per seat-game, with a
+95% interval over deals; "paired" compares two configurations by their results against the
+house agent on the same deals (`scripts/paired.py`), "head-to-head" by their duplicate match
+against each other.
+
+| comparison | Δ | deals |
+|---|---|---|
+| defaults − first release (`--skat-view 0 --skat-net 0 --anytime 0`), head-to-head | +6.40 [−0.61, +13.40] | 100 |
+| the same, paired against the house agent | +5.37 [−0.62, +11.36] | 100 |
+| defaults − house agent | +14.02 [+8.89, +19.15] | 100 |
+| first release − house agent | +8.65 [+1.93, +15.37] | 100 |
+With the defaults skat-ai declares fewer games against the house agent and loses fewer of
+them: 231 games of which 88% won, against 298 games and 76% for the first release. The
+longest answer was 6.50 s in card play and 0.08 s in the auction (first release: 7.0 s in
+both, where the deadline answered by the rule of thumb).
+
+Earlier measurements of the single changes (bidding league or the game type alone):
+the calibrated bidding with the skat by the value network +5.05 [+0.08, +10.02] (bidding,
+200 deals); the anytime solver in grand +2.80 [−3.4, +9.0] (100 deals, no deadline
+answers instead of frequent ones); more worlds in null +0.74 [−2.4, +3.9] (not taken).
+
+The calibration of `SkatAi/Bidding.lean` (`defaultCalibration`) was fitted by logistic
+regression of the outcome of games of random hands, played out by the house agent, on the
+logit of the network's open-hand win probability, per game kind.
+
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`, read-only token, actions pinned by commit): build,
