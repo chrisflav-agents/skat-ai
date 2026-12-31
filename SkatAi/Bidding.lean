@@ -77,6 +77,22 @@ def defaultCalibration : Calibration :=
   { suitHand := (0.67, 0.77), suit := (0.16, 0.84), grandHand := (0.92, 0.79)
     grand := (1.07, 0.67), null := (1.72, 0.77) }
 
+/--
+Minimum calibrated win rates of null games, per kind: after picking up, hand, and ouvert (hand
+or not). A null below its gate is not considered, neither in the auction nor at the
+declaration; the other kinds have no gate.
+-/
+structure NullGates where
+  pickup : Float := 0.0
+  hand : Float := 0.0
+  ouvert : Float := 0.0
+deriving Repr, Inhabited
+
+/-- Whether the gates let the option `o` through. -/
+def NullGates.allows (g : NullGates) (o : OptionEval) : Bool :=
+  let c := o.contract
+  c.kind != .null || o.winRate ≥ (if c.ouvert then g.ouvert else if c.hand then g.hand else g.pickup)
+
 private def outcomes : Array Outcome := #[.lostSchneider, .lost, .won, .wonSchneider]
 
 /-- The network without its calibration layer (if it has one): open-hand outcome logits. -/
@@ -123,8 +139,8 @@ def trialsOf (ps : Array Float) (mats : Array (Nat × Nat)) : Array Trial := Id.
 The hand games of a seat: for every kind the hand game, and the announcements the engine
 also considers (schneider for suit and grand, ouvert for null), with calibrated win rates.
 -/
-def handOptions (raw : Network) (cal : Calibration) (v : AuctionView) (over : Bool) :
-    Array OptionEval := Id.run do
+def handOptions (raw : Network) (cal : Calibration) (v : AuctionView) (over : Bool)
+    (gates : NullGates := {}) : Array OptionEval := Id.run do
   let z := raw.forward (bidInputs (encodeBid v over))
   let mut options := #[]
   for i in [0:GameKind.all.size] do
@@ -142,7 +158,7 @@ def handOptions (raw : Network) (cal : Calibration) (v : AuctionView) (over : Bo
                             else if t.outcome == .wonSchneider then .wonSchneider else .lost }
       options := options.push
         { contract := { kind, hand := true, schneiderAnnounced := true }, trials := announced }
-  return options
+  return options.filter gates.allows
 
 /-- Skats in view: for every sampled skat the best games after picking it up. -/
 structure Pickup where
@@ -191,7 +207,7 @@ their `discards` best discards, each predicted as the hand game of the kept ten 
 (calibrated), worth the value of the twelve cards without hand.
 -/
 def skatOptions (raw : Network) (cal : Calibration) (v : AuctionView) (skat : CardSet)
-    (kinds discards : Nat) : Array OptionEval := Id.run do
+    (kinds discards : Nat) (gates : NullGates := {}) : Array OptionEval := Id.run do
   let twelve := v.hand ∪ skat
   let mut out := #[]
   for kind in promisingKinds twelve kinds do
@@ -202,12 +218,12 @@ def skatOptions (raw : Network) (cal : Calibration) (v : AuctionView) (skat : Ca
       let ps := outcomeProbs z i true
       let ps := withWinRate ps (cal.apply kind false (ps[2]! + ps[3]!))
       out := out.push { contract := { kind }, discard := d, trials := trialsOf ps mats }
-  return out
+  return out.filter gates.allows
 
 /-- The pickup of a seat in the auction, over `n` sampled skats. -/
 def pickupOf (raw : Network) (auction : Option Network) (cal : Calibration) (v : AuctionView)
-    (n kinds discards : Nat) (u : Float) : Pickup :=
-  { samples := (sampleSkats auction v n u).map fun s => skatOptions raw cal v s kinds discards }
+    (n kinds discards : Nat) (u : Float) (gates : NullGates := {}) : Pickup :=
+  { samples := (sampleSkats auction v n u).map fun s => skatOptions raw cal v s kinds discards gates }
 
 /-- The best hand game at `bid` and its expected score. -/
 def bestHand (options : Array OptionEval) (bid : Nat) : Option (OptionEval × Float) :=
