@@ -114,7 +114,7 @@ every game), `scripts/compare.py` compares two submissions' bidding game by game
 ## Measurements
 
 Local tournaments of the full league (auction, skat and card play), one CPU per process
-(`taskset`), the weights of `weights-v1`. Δ is in Seeger-Fabian points per seat-game, with a
+(`taskset`), the weights of `weights-v1`, seed 11, 100 deals in 40–48 shards. Δ is in Seeger-Fabian points per seat-game, with a
 95% interval over deals; "paired" compares two configurations by their results against the
 house agent on the same deals (`scripts/paired.py`), "head-to-head" by their duplicate match
 against each other.
@@ -125,11 +125,14 @@ against each other.
 | the same, paired against the house agent | +5.37 [−0.62, +11.36] | 100 |
 | defaults − house agent | +14.02 [+8.89, +19.15] | 100 |
 | first release − house agent | +8.65 [+1.93, +15.37] | 100 |
+| defaults − stammtisch (registry `c3ce10f`), head-to-head | −0.52 [−6.78, +5.75] | 100 |
+| the same, paired against the house agent | −2.44 [−9.34, +4.46] | 100 |
 
 With the defaults skat-ai declares fewer games against the house agent and loses fewer of
 them: 231 games of which 88% won, against 298 games and 76% for the first release. The
 longest answer was 6.50 s in card play and 0.08 s in the auction (first release: 7.0 s in
-both, where the deadline answered by the rule of thumb).
+both, where the deadline answered by the rule of thumb). stammtisch declares many more games
+on the same deals: 356 against the house agent, 82% won.
 
 Earlier measurements of the single changes (bidding league or the game type alone):
 the calibrated bidding with the skat by the value network +5.05 [+0.08, +10.02] (bidding,
