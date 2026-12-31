@@ -7,7 +7,7 @@ namespace SkatAi
 open Skat
 
 def usage : String :=
-  "usage: skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--bid-margin N] [--shift-suit|--shift-grand|--shift-null|--shift-grand-hand N] [--calibrate-skat 0|1] [--skat-view 0|1] [--skats N] [--skat-net 0|1] [--anytime 0|1] [--stop MS] [--solvers N] [--skat-kinds N] [--skat-discards N] [--null-gate|--null-hand-gate|--null-ouvert-gate PERCENT] [--verbose]"
+  "usage: skat-ai [--weights DIR] [--worlds N] [--samples N] [--tasks N] [--budget MS] [--deadline MS] [--bid-margin N] [--shift-suit|--shift-grand|--shift-null|--shift-grand-hand N] [--calibrate-skat 0|1] [--skat-view 0|1] [--skats N] [--skat-net 0|1] [--anytime 0|1] [--stop MS] [--solvers N] [--discard-bonus N] [--skat-kinds N] [--skat-discards N] [--null-gate|--null-hand-gate|--null-ouvert-gate PERCENT] [--verbose]"
 
 /-- `--shift-suit N` etc.: the calibration of `kind` shifted by `N / 100` in the logit. -/
 def shifted (s : Settings) (kind : GameKind) (value : String) : Except String Settings := do
@@ -45,6 +45,7 @@ def parseArgs : List String → Settings × System.FilePath → Except String (S
       | "--solvers" => pure { s with solvers := max 1 n }
       | "--skat-kinds" => pure { s with skatKinds := max 1 n }
       | "--skat-discards" => pure { s with skatDiscards := max 1 n }
+      | "--discard-bonus" => pure { s with discardBonus := n.toFloat / 10.0 }
       | "--null-gate" => pure { s with nullGates.pickup := n.toFloat / 100.0 }
       | "--null-hand-gate" => pure { s with nullGates.hand := n.toFloat / 100.0 }
       | "--null-ouvert-gate" => pure { s with nullGates.ouvert := n.toFloat / 100.0 }

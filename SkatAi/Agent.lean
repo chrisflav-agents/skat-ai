@@ -106,6 +106,12 @@ structure Settings where
   skatNet : Bool := true
   /-- Discards per game kind with `skatNet`. -/
   netDiscards : Nat := 4
+  /--
+  Expected score added per card point of the discard in suit and grand when choosing it with
+  `skatNet`, in tenths. The network predicts the kept ten cards as a hand game, so it takes the
+  discarded cards for unknown ones that the opponents may hold.
+  -/
+  discardBonus : Float := 0.0
   /-- Minimum calibrated win rates of null games per kind (`skatView`). -/
   nullGates : NullGates := {}
   /-- Open-hand to real win probability, per game kind (`skatView`, `calibrateSkat`). -/
@@ -415,7 +421,13 @@ def agent (s : Settings) (nets : Option Networks) (seed : Nat) : IO Agent := do
           | some (raw, _), true =>
             pure (skatOptions raw s.calibration { v with hand := twelve } ∅ 6 s.netDiscards s.nullGates)
           | _, _ => timedSkat s { cfg.bid with samples := s.samples } v twelve g
-        match bestOption opts bid with
+        let bonus (o : OptionEval) : Float :=
+          if o.contract.kind == .null then 0.0 else s.discardBonus * o.discard.points.toFloat
+        let best := opts.foldl (init := (none : Option OptionEval)) fun b o =>
+          match b with
+          | some x => if o.ev bid + bonus o > x.ev bid + bonus x then some o else b
+          | none => some o
+        match if s.discardBonus == 0.0 then bestOption opts bid else best with
         | some o => return (o.discard, some (o.contract, o.winRate))
         | none => return (← rough.discard v twelve bid, none)
       let (d, c) ← guard "discard" main (return (← rough.discard v twelve bid, none))
