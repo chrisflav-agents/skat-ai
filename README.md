@@ -131,7 +131,7 @@ Local tournaments of the full league (auction, skat and card play), one CPU per 
 in Seeger-Fabian points per seat-game, with a 95% interval over deals; "paired" compares two
 configurations by their results against the house agent on the same deals
 (`scripts/paired.py`), "head-to-head" by their duplicate match against each other. The shards
-of seeds 31 and 21 are in `results/`.
+of seeds 51, 41, 31 and 21 are in `results/`.
 
 Seed 31, the bid margin (now −40) and the calibration (`results/full-s31`, `results/stammtisch-s31`):
 
@@ -156,6 +156,23 @@ the margin 0) the margins −20, −40 and −60 were even: −0.02 [−3.27, +3
 [−3.64, +5.63], −1.80 [−8.19, +4.59]. The longest answer with the defaults was 6.50 s in card
 play and 0.11 s in the auction; no deadline was missed and every card decision had solved
 worlds.
+
+Seed 51, the full league over 200 deals in 50 shards (`results/full-s51/summary.md`), and seed 41,
+the bidding league over 200 deals in 40 shards (`results/bidding-s41/summary.md`): options
+that are not on by default, each paired against the defaults. None is significantly better, so
+none is a default:
+
+| option | league | Δ | declared games |
+|---|---|---|---|
+| `--bid-margin-grand -60` | bidding | +0.57 [−0.27, +1.41] | 121 grands after picking up instead of 117 |
+| `--bid-margin-grand -80` | bidding | +0.71 [−0.17, +1.60] | 120 grands after picking up instead of 117 |
+| `--bid-margin-grand -100` | bidding | +0.42 [−0.68, +1.53] | 120 grands after picking up instead of 117 |
+| `--bid-margin-grand -80` | full | −0.47 [−1.42, +0.49] | 118 grands after picking up instead of 109, won 77% instead of 81% |
+| `--discard-bonus 10 --skat-kinds 6 --skat-discards 4` | full | +0.18 [−2.50, +2.85] | 780 games instead of 686 (75% won instead of 77%), 155 grands after picking up |
+| both | full | −0.70 [−3.71, +2.32] | 788 games, 169 grands after picking up (76% won) |
+
+With the defaults skat-ai scores +9.74 [+5.52, +13.96] against the house agent in the full
+league of seed 51. No deadline was missed.
 
 Seed 21, the bidding league (auction, skat and declaration by skat-ai, card play by the
 house agent), options that are not on by default, each paired against the defaults on 100 deals
